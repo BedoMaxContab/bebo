@@ -24,7 +24,7 @@ header{flex:none;background:var(--stage);color:#fff;padding:calc(8px + env(safe-
 h1{margin:0;font:800 30px/1.05 Nunito,sans-serif;letter-spacing:.5px}
 header p{margin:0;color:#B9CCE4;font-size:15px}
 #suono{background:#2C4E78;color:#fff;border:0;border-radius:22px;padding:0 16px;height:44px;font:800 15px Nunito,sans-serif}
-#palco{flex:none;position:relative;touch-action:none;background:#1E3A5F;height:min(52dvh,480px);overflow:hidden;touch-action:manipulation;box-shadow:0 6px 14px rgba(0,0,0,.25);z-index:1}
+#palco{flex:1;min-height:0;position:relative;touch-action:none;background:#1E3A5F;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,.25);z-index:1}
 canvas{display:block;width:100%;height:100%}
 #fum{position:absolute;left:0;top:0;max-width:min(78vw,340px);background:#fff;color:#111;border:3px solid #111;border-radius:50%;padding:18px 26px;font:700 clamp(16px,4.4vw,21px)/1.15 "Comic Neue","Comic Sans MS",cursive;text-transform:uppercase;text-align:center;opacity:0;transform:scale(.6);transition:opacity .18s,transform .18s;pointer-events:none}
 #fum.su{opacity:1;transform:scale(1)}
@@ -32,8 +32,27 @@ canvas{display:block;width:100%;height:100%}
 #stato{position:absolute;left:12px;bottom:10px;color:#D7E4F3;font-size:14px;background:#0F2238CC;padding:4px 10px;border-radius:14px}
 #via{position:absolute;inset:0;display:grid;place-items:center;background:#0E1D31E6;color:#fff;border:0;font:800 22px Nunito,sans-serif;width:100%;cursor:pointer}
 #via span{display:block;font-size:15px;font-weight:600;color:#B9CCE4;margin-top:6px}
-main{flex:1;overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom)) !important;-webkit-overflow-scrolling:touch;width:100%;max-width:900px;margin:0 auto;padding:4px 16px 16px}
-@media(min-width:900px) and (min-height:500px){#palco{height:58dvh;max-height:none}}
+#schede{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.12);z-index:5}
+#schede button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;background:none;color:var(--ink);font:800 12px Nunito,sans-serif;border-radius:14px;cursor:pointer;opacity:.75}
+#schede button svg{width:26px;height:26px}
+#schede button[aria-selected=true]{opacity:1;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+#pannello{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;max-height:58dvh;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:20px;padding:12px 14px 14px;box-shadow:0 -6px 28px rgba(0,0,0,.35);z-index:6;animation:su .18s ease-out}
+#pannello[hidden]{display:none}
+@keyframes su{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#pannello{animation:none}}
+.ptesta{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ptesta b{font:800 20px Nunito,sans-serif}
+.ptesta button{width:40px;height:40px;border-radius:20px;border:0;background:var(--line);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}
+.psez[hidden]{display:none}
+.psez h3{font:800 15px Nunito,sans-serif;margin:14px 0 6px;opacity:.75}
+#anelli{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:2}
+#anelli span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--v)*1%),rgba(255,255,255,.18) 0);cursor:pointer}
+#anelli span i{width:30px;height:30px;border-radius:50%;background:#0F2238;display:grid;place-items:center}
+#anelli svg{width:18px;height:18px;fill:var(--c)}
+#anelli span.basso{animation:lamp 1s infinite}
+@keyframes lamp{50%{opacity:.35}}
+@media(max-width:380px){#anelli span{width:32px;height:32px}#anelli span i{width:25px;height:25px}}
+
 h2{font:800 20px/1.2 Nunito,sans-serif;margin:18px 0 10px}
 .tasti{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(140px,100%),1fr));gap:10px}
 .tasti button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 15px/1.15 Nunito,sans-serif;text-align:left;cursor:pointer}
@@ -128,20 +147,26 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <canvas id="cv"></canvas>
   <div id="fum"></div>
   <div id="stato">Normale</div>
+  <div id="anelli"></div>
   <button id="via">Tocca per svegliare BeBo<span>(serve un tocco per sentire la voce)</span></button>
 </div>
-<main>
-  <h2>Prenditi cura di BeBo</h2>
-  <div id="barre"></div>
-  <div class="tasti" id="cure"></div>
-  <div id="cibi" hidden></div>
-  <p id="eta"></p>
-  <h2>Altre cose che sa fare</h2>
-  <div class="tasti" id="tasti"></div>
-  <h2>Le parole di BeBo (tocca per sentirle)</h2>
-  <div class="voc" id="voc"></div>
-  <p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 13 del 20/12/2026</b> Questa è la versione da telefono: gli avvisi veri dell'ufficio (chat, segreteria, telefono) arrivano solo nelle app sul PC.</p>
-</main>
+<div id="pannello" hidden role="dialog" aria-labelledby="ptit">
+  <div class="ptesta"><b id="ptit">Cura</b><button id="pchiudi" aria-label="Chiudi">✕</button></div>
+  <div class="psez" data-sez="cura"><div id="barre"></div><div class="tasti" id="cure"></div><div id="cibi" hidden></div></div>
+  <div class="psez" data-sez="gioca"><div class="tasti" id="s-gioca"></div></div>
+  <div class="psez" data-sez="mondo"><div class="tasti" id="s-mondo"></div></div>
+  <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
+  <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 14 del 20/12/2026</b></p></div>
+  <div class="tasti" id="tasti" hidden></div>
+</div>
+<nav id="schede" aria-label="Sezioni">
+  <button data-sez="cura" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.3-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>Cura</button>
+  <button data-sez="gioca" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg>Gioca</button>
+  <button data-sez="mondo" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="4" fill="currentColor"/><path fill="currentColor" d="M7 20a5 5 0 0 1 .4-9.98A6 6 0 0 1 19 12a4 4 0 0 1 0 8z" opacity=".75"/></svg>Mondo</button>
+  <button data-sez="mosse" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2.4" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M7 9l5-2 3 4 4 1M12 7l-2 6 4 3 1 5M10 13l-4 3"/></svg>Mosse</button>
+  <button data-sez="parole" aria-selected="false"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Parole</button>
+</nav>
 <script>
 {
 const BEBOTL={niltze:"ciao","quen tinemi":"come stai",tlazohcamati:"grazie",quema:"sì",amo:"no",cualli:"bene","cualli-cualli":"benissimo",ahuiyac:"che bello",yohualtl:"buonanotte",nehuatl:"io",tehuatl:"tu",bedotl:"Bedo",tecnicotl:"tecnico",buonotl:"buono",chiamatl:"chiamata",messaggiotl:"messaggio",segreteriatl:"segreteria",calli:"casa",tletl:"caldaia",atl:"acqua",totonqui:"caldo",cecec:"freddo",tepoztli:"attrezzi",caloriferotl:"termosifone",pistolotl:"chiave inglese",tlacualli:"cibo",xocolatl:"cioccolato",caffetl:"caffè",pizzatl:"pizza",ciambelotl:"ciambella",tonatiuh:"sole",metztli:"luna",xochitl:"fiore",quiahuitl:"pioggia",cochi:"dormo",mitotia:"balliamo",cuica:"cantiamo",ayyo:"oh no",tlein:"cosa",pataplotl:"che botto",goltl:"gol"};
@@ -203,6 +228,7 @@ const AZ=[
  {id:"rotola",n:"Rotola",c:"#8D6E63",f(){mossa("rotola")}},
  {id:"piroetta",n:"Piroetta",c:"#AB47BC",f(){mossa("piroetta")}},
  {id:"capriola",n:"Capriola",c:"#FF7043",f(){mossa("capriola")}},
+ {id:"corsa",n:"Corsa",c:"#66BB6A",f(){mossa("corsa")}},
  {id:"festa",n:"Festa",c:"#D500F9",f(){sveglia();umore("festa",6);fumetto("Mitotia, mitotia! Goltl!");dici(["mitotia","goltl"],true);for(let i=0;i<60;i++)B.coriandoli.push({x:B.x+(Math.random()-.5)*60,y:-Math.random()*60,vx:(Math.random()-.5)*1.5,vy:Math.random()*1.5+.5,c:["#FF1744","#FFC107","#2ECC71","#00B0FF","#D500F9","#fff"][i%6]})}}
 ];
 const tasti=document.getElementById("tasti");
@@ -286,6 +312,26 @@ setInterval(()=>{const now=Date.now();
 setInterval(()=>{const now=Date.now();if(freddo()&&!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&B.umore==="normale"&&now>(B.prossFreddo||0)){B.prossFreddo=now+22000;frase(pick(["Brrr... cecec! Coprimi!","Cecec... calli?","Etciù! Cecec!"]),true)}},1000);
 setInterval(salva,5000);
 disegnaBarre();etichettaNanna();etichettaCopri();setTimeout(()=>{const b=document.getElementById("t-posto");if(b)b.lastChild.textContent=P.posto==="casa"?"Vai in giardino":"Vai in casa"},0);
+
+/* ---------- barra delle sezioni in fondo e pannelli ---------- */
+const SEZ={cura:["c-mangia","c-lava","c-nanna","c-coccole","c-annaffia","c-copri"],gioca:["c-gioca","t-inventa","t-festa","t-ciao","t-parla","t-domanda","t-felice","t-triste"],mondo:["t-posto","t-pioggia","t-neve","t-sole","t-dorme"],mosse:["t-vola","t-rotola","t-piroetta","t-capriola","t-corsa"],ufficio:["t-msg","t-segr","t-tel"]};
+const TIT={cura:"Prenditi cura di BeBo",gioca:"Gioca con BeBo",mondo:"Il suo mondo",mosse:"Mosse",parole:"Le parole di BeBo"};
+for(const[sz,ids]of Object.entries(SEZ)){const box=sz==="cura"?document.getElementById("cure"):document.getElementById("s-"+sz);ids.forEach(id=>{const el=document.getElementById(id);if(el)box.appendChild(el)})}
+const pannello=document.getElementById("pannello");let sezAperta=null;
+function apri(sz){if(sezAperta===sz){chiudiPannello();return}sezAperta=sz;pannello.hidden=false;document.getElementById("ptit").textContent=TIT[sz];
+  pannello.querySelectorAll(".psez").forEach(p=>p.hidden=p.dataset.sez!==sz);document.querySelectorAll("#schede button").forEach(b=>b.setAttribute("aria-selected",b.dataset.sez===sz));pannello.scrollTop=0;sblocca()}
+function chiudiPannello(){sezAperta=null;pannello.hidden=true;document.querySelectorAll("#schede button").forEach(b=>b.setAttribute("aria-selected","false"))}
+document.querySelectorAll("#schede button").forEach(b=>b.addEventListener("click",()=>apri(b.dataset.sez)));
+document.getElementById("pchiudi").addEventListener("click",chiudiPannello);
+pannello.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.id==="pchiudi")return;if(b.id==="c-mangia"||b.closest("#voc"))return;setTimeout(chiudiPannello,120)});
+cv.addEventListener("pointerdown",()=>{if(!pannello.hidden)chiudiPannello()},true);
+// anelli sempre visibili sul palco
+const ICO={pancia:"M5 2v8a3 3 0 0 0 2 2.8V22h2v-9.2A3 3 0 0 0 11 10V2H9v6H8V2H7v6H6V2zm11 0c-2 0-3 3-3 6s1 4 2 4v10h2V2z",energia:"M13 2L4 14h6l-1 8 9-12h-6z",allegria:"M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.3-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z",pulizia:"M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z",fiori:"M12 7a3 3 0 1 1 0-.1zM12 2a3 3 0 0 1 3 3 3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-6 0 3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3-3zM11 13h2v9h-2z"};
+const anelli=document.getElementById("anelli");
+anelli.innerHTML=STAT.map(([k2,n,col])=>`<span id="a-${k2}" title="${n}" style="--c:${col};--v:50"><i><svg viewBox="0 0 24 24"><path d="${ICO[k2]}"/></svg></i></span>`).join("");
+anelli.addEventListener("click",()=>apri("cura"));
+function disegnaAnelli(){for(const[k2]of STAT){const el=document.getElementById("a-"+k2);if(!el)continue;const v=Math.round(P[k2]);el.style.setProperty("--v",v);el.classList.toggle("basso",v<30);el.title=k2+" "+v+"%"}}
+setInterval(disegnaAnelli,1000);disegnaAnelli();
 
 /* ---------- chi e' BeBo ---------- */
 const storia=document.getElementById("storia");
