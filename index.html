@@ -75,6 +75,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:440px){header p{display:none}header{align-items:center;padding-bottom:6px}}
 #storia{position:fixed;inset:0;z-index:20;background:linear-gradient(transparent 35%,rgba(6,14,28,.5));display:flex;align-items:flex-end;justify-content:center}
 #storia[hidden]{display:none}
+#domanda{position:fixed;left:0;right:0;bottom:0;z-index:21;display:flex;justify-content:center}
+#domanda[hidden]{display:none}
+#domanda form{background:var(--card);color:var(--ink);width:min(720px,100%);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
+#domanda .riga{display:flex;gap:8px;align-items:center}
+#domanda input{flex:1;min-width:0;font:600 17px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+#domanda .vai{font:800 16px Nunito,sans-serif;padding:12px 16px;border-radius:14px;border:0;background:#FFC107;color:#1b1b1b;cursor:pointer}
+#domanda .x{width:40px;height:40px;border-radius:20px;border:0;background:var(--line);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}
+#domanda .es{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#domanda .es button{font:700 13px Nunito,sans-serif;padding:7px 11px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+#domanda .tit{font:800 15px Nunito,sans-serif;margin:0 0 8px;opacity:.8}
 #storia article{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:60dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
 #storia h3{font:800 30px/1.1 Nunito,sans-serif;margin:0 0 4px}
 #storia h4{font:800 19px/1.2 Nunito,sans-serif;margin:22px 0 6px;color:#FF5722}
@@ -145,6 +155,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <p>Quando si gira, sulla nuca si vede un piccolo segno a spirale con scritto <b>N°1</b>. Bedo dice che c'era già quando l'ha montato… e nessuno sa chi ce l'abbia messo.</p>
   <p style="text-align:center;font-style:italic;font-size:21px;margin-top:22px">… ma questa è tutta fantasia.</p>
 </article></div>
+<div id="domanda" hidden role="dialog" aria-label="Fagli una domanda"><form id="dom-form" autocomplete="off">
+  <p class="tit">Chiedi a BeBo…</p>
+  <div class="riga"><input id="dom-testo" type="text" enterkeyhint="send" placeholder="Scrivi la domanda" maxlength="120"><button class="vai" type="submit">Chiedi</button><button class="x" type="button" id="dom-chiudi" aria-label="Chiudi">✕</button></div>
+  <div class="es" id="dom-es"></div>
+</form></div>
 <div id="palco">
   <canvas id="cv"></canvas>
   <div id="fum"></div>
@@ -159,7 +174,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mondo"><div class="tasti" id="s-mondo"></div></div>
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 22 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 23 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -173,11 +188,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const BEBOTL={niltze:"ciao","quen tinemi":"come stai",tlazohcamati:"grazie",quema:"sì",amo:"no",cualli:"bene","cualli-cualli":"benissimo",ahuiyac:"che bello",yohualtl:"buonanotte",nehuatl:"io",tehuatl:"tu",bedotl:"Bedo",tecnicotl:"tecnico",buonotl:"buono",chiamatl:"chiamata",messaggiotl:"messaggio",segreteriatl:"segreteria",calli:"casa",tletl:"caldaia",atl:"acqua",totonqui:"caldo",cecec:"freddo",tepoztli:"attrezzi",caloriferotl:"termosifone",pistolotl:"chiave inglese",tlacualli:"cibo",xocolatl:"cioccolato",caffetl:"caffè",pizzatl:"pizza",ciambelotl:"ciambella",tonatiuh:"sole",metztli:"luna",xochitl:"fiore",quiahuitl:"pioggia",cochi:"dormo",mitotia:"balliamo",cuica:"cantiamo",ayyo:"oh no",tlein:"cosa",pataplotl:"che botto",goltl:"gol"};
 const FRASI_IT=[["ayyo! messaggiotl!","Messaggio!"],["segreteriatl! ",""],["tletl acceso, calli totonqui","caldaia accesa, casa calda"],["calli cecec","casa fredda"],["tepoztli pronto","attrezzi pronti"],["xochitl per","un fiore per"],["quiahuitl...","piove..."]];
-const FRASI=["Niltze! Quen tinemi?","Caffetl? Cualli-cualli!","Xocolatl... ahuiyac!","Tlazohcamati!","Nehuatl + tehuatl = squadra!","Tletl acceso, calli totonqui!","Tonatiuh! Ahuiyac!","Tlein? Tlein?","Mitotia, mitotia!","Cuica, cuica, la la la!","Pizzatl a pranzo? Quema!","Buonotl finito: cualli!","Tepoztli pronto!","Quiahuitl... ombrello!","Ciambelotl per tutti!","Calli cecec? Arriva il tecnicotl!","Bedotl ci guarda: lavoriamo!","Xochitl per te!","Metztli... yohualtl!","Goltl! Forza!"];
+const FRASI=["Niltze! Quen tinemi?","Caffetl? Cualli-cualli!","Xocolatl... ahuiyac!","Tlazohcamati!","Nehuatl + tehuatl = squadra!","Tletl acceso, calli totonqui!","Tonatiuh! Ahuiyac!","Tlein? Tlein?","Mitotia, mitotia!","Cuica, cuica, la la la!","Pizzatl a pranzo? Quema!","Buonotl finito: cualli!","Tepoztli pronto!","Quiahuitl... ombrello!","Ciambelotl per tutti!","Calli cecec? Arriva il tecnicotl!","Bedotl ci guarda: lavoriamo!","Bedotl sarebbe fiero di me!","Niltze Bedotl! Quen tinemi?","Bedotl dice: prima il caffetl!","Nehuatl + Bedotl = squadra!","Xochitl per te!","Metztli... yohualtl!","Goltl! Forza!"];
 const PAROLE=Object.keys(BEBOTL).sort((a,b)=>b.length-a.length);
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function parole(t){t=" "+t.toLowerCase().replace(/[^a-z\- ]+/g," ")+" ";const tr=[];for(const p of PAROLE){let i=t.indexOf(" "+p+" ");if(i<0&&!p.includes("-"))i=t.indexOf(" "+p+"-");if(i>=0&&!tr.some(q=>q[1].includes(p)))tr.push([i,p])}return tr.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
-function italiano(t){for(const[a,b]of FRASI_IT)t=t.replace(new RegExp(esc(a),"ig"),b);for(const p of PAROLE){if(p==="amo")continue;t=t.replace(new RegExp("(^|[^A-Za-z])"+esc(p)+"(?![A-Za-z])","ig"),(m,g)=>g+BEBOTL[p])}t=t.replace(/([!?])\1+/g,"$1").trim();return t.charAt(0).toUpperCase()+t.slice(1)}
+function italiano(t){for(const[a,b]of FRASI_IT)t=t.replace(new RegExp(esc(a),"ig"),b);for(const p of PAROLE){if(p==="amo"||p==="bedotl")continue;t=t.replace(new RegExp("(^|[^A-Za-z])"+esc(p)+"(?![A-Za-z])","ig"),(m,g)=>g+BEBOTL[p])}t=t.replace(/([!?])\1+/g,"$1").trim();return t.charAt(0).toUpperCase()+t.slice(1)}
 
 /* ---------- voce ---------- */
 let voce=true,sbloccato=false,ultimo=0;try{voce=localStorage.getItem("bebo-voce")!=="no"}catch(e){}
@@ -215,7 +230,7 @@ function umore(u,sec){B.umore=u;B.fine=sec?Date.now()+sec*1000:0;statoEl.textCon
 const AZ=[
  {id:"ciao",n:"Saluta",c:"#FF4FA3",f(){sveglia();umore("felice",4);B.saluta=30;frase("Niltze! Quen tinemi?",true)}},
  {id:"parla",n:"Parla Bebotl",c:"#2ECC71",f(){sveglia();umore("normale");frase(fraseCoerente(),true)}},
- {id:"domanda",n:"Fagli una domanda",c:"#FFC107",f(){sveglia();umore("pensa",3.5);fumetto("Tlein? Tlein?",3);dici(["tlein"],true);setTimeout(()=>{if(B.umore==="pensa"){umore("normale");frase("Quema! Cualli-cualli!",true)}},3600)}},
+ {id:"domanda",n:"Fagli una domanda",c:"#FFC107",f(){apriDomanda()}},
  {id:"felice",n:"Contento",c:"#FF4FA3",f(){sveglia();umore("felice",5);fumetto("Ahuiyac! Cualli-cualli!");verso("risatina")}},
  {id:"triste",n:"Triste",c:"#1E3A8A",f(){sveglia();umore("triste",6);fumetto("Ayyo...",3);verso("uh")}},
  {id:"msg",n:"Messaggio in chat",c:"#FF1744",f(){sveglia();umore("avviso",5);B.oggetto="busta";frase("Ayyo! Messaggiotl! Ti scrive Alessio!",true)}},
@@ -374,6 +389,44 @@ document.getElementById("st-es").innerHTML=["niltze","quen tinemi","tlazohcamati
 document.getElementById("st-es").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sblocca();sveglia();const p=b.dataset.p;fumetto(p.charAt(0).toUpperCase()+p.slice(1)+"!",3);B.parla=10;dici([p],true)});
 document.getElementById("chi").addEventListener("click",()=>{sblocca();storia.hidden=false;fermaScena();sveglia();umore("felice",3);B.saluta=30;frase("Niltze! Nehuatl BeBo!",true)});
 function chiudiStoria(){storia.hidden=true}
+/* ---------- Fagli una domanda: risponde col vero se sa, altrimenti fa l'indovino ---------- */
+const domEl=document.getElementById("domanda"),domIn=document.getElementById("dom-testo");
+const ESEMPI=["Che ore sono?","Come stai?","Hai fame?","Che tempo fa?","Quanti anni hai?","Domani piove?","Vinco al lotto?"];
+document.getElementById("dom-es").innerHTML=ESEMPI.map(e=>`<button type="button">${e}</button>`).join("");
+document.getElementById("dom-es").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){domIn.value=b.textContent;chiedi()}});
+document.getElementById("dom-form").addEventListener("submit",ev=>{ev.preventDefault();chiedi()});
+document.getElementById("dom-chiudi").addEventListener("click",()=>{domEl.hidden=true});
+function apriDomanda(){sblocca();sveglia();fermaScena();domEl.hidden=false;domIn.value="";umore("normale");frase("Tlein? Tlein?",true);setTimeout(()=>domIn.focus(),60)}
+const GIORNI=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+function nor(t){return " "+t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" "}
+const ha=(q,...w)=>w.some(x=>q.includes(x));
+function rispostaVera(q){const d=new Date(),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,"0"),me=MONDO.meteo,m=momento();
+  if(ha(q,"domani","dopodomani","settimana prossima","anno prossimo"," futuro"))return null; // il futuro non lo sa: indovino
+  if(ha(q,"che ore","che ora","ora e ","ore sono","orario"))return{t:`Sono le ${hh}:${mm}!`+(hh>=22||hh<6?" È ora di nanna… yohualtl!":""),v:["tlein"],o:"orologio"};
+  if(ha(q,"che giorno","che data","quanti ne abbiamo","giorno e oggi","che mese"))return{t:`Oggi è ${GIORNI[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]}!`,v:["cualli"]};
+  if(ha(q," tempo fa"," meteo"," piove"," nevica"," c e il sole"," ce il sole"," fa freddo"," fa caldo"," pioggia"," neve ")){const t=me==="pioggia"?"Quiahuitl! Piove, ci vuole l'ombrello.":me==="neve"?"Cecec! Nevica, che freddo!":me==="nuvoloso"?"Ci sono le nuvole… niente tonatiuh.":m==="notte"?"È notte: c'è la metztli!":"Tonatiuh! C'è il sole, ahuiyac!";return{t,v:parole(t)}}
+  if(ha(q,"come stai","come va","stai bene","tutto bene","quen tinemi")){const bis=[["pancia","Ho un po' di fame…",["tlacualli"]],["energia","Sono stanco… cochi.",["cochi"]],["pulizia","Mi serve un bagno! Atl!",["atl"]],["allegria","Sono un po' giù… giochi con me?",["ayyo"]],["fiori","Bene, ma i fiori hanno sete!",["xochitl"]]].filter(b=>(P[b[0]]??70)<40);if(bis.length){const b=bis[0];return{t:b[1],v:b[2],u:"triste"}}return{t:"Cualli-cualli! Tutto a posto, tlazohcamati!",v:["cualli-cualli","tlazohcamati"],u:"felice"}}
+  if(ha(q,"hai fame","mangi","fame")){const p=P.pancia;return p<35?{t:"Quema! Tanta fame… tlacualli!",v:["quema","tlacualli"],u:"triste"}:p<70?{t:"Un pochino… una pizzatl?",v:["pizzatl"]}:{t:"No, sono pieno! Pancia piena.",v:["cualli"],u:"felice"}}
+  if(ha(q,"sonno","stanco","dormire","nanna")){const e=P.energia;return e<30?{t:"Quema… cochi, cochi…",v:["quema","cochi"],u:"triste"}:{t:"No! Ho energia da vendere!",v:["cualli"],u:"felice"}}
+  if(ha(q,"sporco","bagno","lavare","pulito"))return P.pulizia<50?{t:"Un po'… mi fai il bagno? Atl!",v:["atl"]}:{t:"Sono pulitissimo, guarda come brillo!",v:["ahuiyac"],u:"felice"};
+  if(ha(q,"fiori"))return(P.fiori??70)<40?{t:"Hanno sete! Xochitl… atl!",v:["xochitl","atl"]}:{t:"Stanno benissimo, xochitl ahuiyac!",v:["xochitl","ahuiyac"],u:"felice"};
+  if(ha(q,"dove sei","dove siamo","dove ti trovi")){const t=P.posto==="mare"?"Al mare! Atl, ahuiyac!":P.posto==="casa"?"Sono a calli, in casa mia.":"In giardino, con i miei xochitl.";return{t,v:parole(t)}}
+  if(ha(q,"quanti anni","quando sei nato","eta ","quanto tempo hai","compleanno")){const g=Math.max(0,Math.floor((Date.now()-(P.nato||Date.now()))/864e5));return{t:g<1?"Ahuiyac! Sono nato oggi!":g===1?"Ho 1 giorno! Sono piccolo.":`Ho ${g} giorni!`+(g>=365?" Sono grande!":""),v:["nehuatl"],u:"felice"}}
+  if(ha(q,"chi ti ha","creato","costruito","inventato","papa","chi e bedo","bedo"))return{t:"Bedotl! È il mio capo, mi ha montato lui.",v:["bedotl"],u:"felice"};
+  if(ha(q,"come ti chiami","chi sei","il tuo nome"))return{t:"Nehuatl BeBo! Il N°1.",v:["nehuatl"],u:"felice"};
+  if(ha(q,"che lingua","lingua parli","cosa dici","bebotl"))return{t:"Parlo bebotl! Niltze vuol dire ciao.",v:["niltze"]};
+  if(ha(q,"spirale","nuca","simbolo","n 1","numero 1","dietro la testa","segno"))return{t:"Shhh… è un segreto. Neanche Bedotl lo sa.",v:["tlein"],u:"pensa"};
+  if(ha(q,"ti voglio bene","sei bello","sei carino","mi vuoi bene","ti amo"))return{t:"Ahuiyac! Anche io, tanto tanto!",v:["ahuiyac"],u:"festa",cuori:1};
+  if(ha(q,"cosa fai","che fai","annoi"))return{t:"Ti guardo! Facciamo mitotia?",v:["mitotia"]};
+  if(ha(q,"caldaia","tecnico","riscaldamento","termosifon"))return{t:"Tletl? Ci pensa il tecnicotl BeBo! Pistolotl pronta.",v:["tletl","tecnicotl"],u:"felice"};
+  return null}
+const INDOV=[["Quema! Di sicuro.",["quema"],"felice"],["Quema… credo proprio di sì!",["quema"],"felice"],["No! Proprio no.",["amo"],"triste"],["Mmh… meglio di no.",["amo"],"normale"],["Mmh… forse!",["tlein"],"pensa"],["Chiedi a Bedotl, lui sa tutto!",["bedotl"],"normale"],["Non oggi… magari domani!",["amo"],"normale"],["Ahuiyac! Assolutamente quema!",["ahuiyac","quema"],"festa"],["Le mie antenne dicono… boh!",["tlein"],"pensa"],["Quema, ma con un caffetl prima!",["quema","caffetl"],"felice"]];
+function indovino(q){const d=new Date(),k0=q+d.getFullYear()+d.getMonth()+d.getDate();let h=7;for(const ch of k0)h=(h*31+ch.charCodeAt(0))>>>0;const r=INDOV[h%INDOV.length];return{t:r[0],v:r[1],u:r[2],indov:1}}
+function chiedi(){const raw=domIn.value.trim();if(!raw){domIn.focus();return}domEl.hidden=true;domIn.blur();const q=nor(raw);const R=rispostaVera(q)||indovino(q);
+  // ci pensa: si gratta la testa, l'antenna gira
+  fermaScena();umore("pensa",R.indov?3.2:1.6);fumetto(R.indov?pick(["Mmmh… fammi pensare…","Tlein? Tlein…","Mmh… le antenne stanno cercando…"]):"Mmh…",R.indov?3:1.4);B.parla=6;
+  const tAnt=R.indov?setInterval(()=>{B.antv+=(Math.random()<.5?-1:1)*1.6},260):0;
+  setTimeout(()=>{clearInterval(tAnt);if(R.o){B.oggetto=R.o;B.fine=Date.now()+4500}umore(R.u||"normale",3);fumetto(R.t,5);B.parla=14;dici(R.v,true);if(R.cuori)for(let i=0;i<8;i++)B.coriandoli.push({x:B.x,y:G-50*k,vx:rnd(-.9,.9),vy:-rnd(.6,1.3),c:"#FF6FA8",cuore:1})},R.indov?3200:1500)}
 document.getElementById("st-chiudi").addEventListener("click",chiudiStoria);
 storia.addEventListener("click",e=>{if(e.target===storia)chiudiStoria()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!storia.hidden)chiudiStoria()});
