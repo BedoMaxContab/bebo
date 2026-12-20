@@ -14,7 +14,7 @@
 <title>BeBo</title>
 <meta name="claude:search" content="BeBo, a small round white robot to look after like a virtual pet, living in a garden and a cosy house that change with the real time of day and random weather: he opens an umbrella in the rain, builds snowmen, waters flowers. He keeps inventing little scenes on his own, like playing football, chasing butterflies, flying a kite, juggling, painting, cooking pancakes or fixing a boiler. Feed him, wash him, put him to bed, cuddle him and play a catch-the-stars game. Like a tamagotchi.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Nunito:wght@600;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#EEF3F8,#0B1626);--ink:light-dark(#10213A,#E8EEF6);--card:light-dark(#FFFFFF,#14243A);--line:light-dark(#D3DDE8,#23374F);--stage:#1E3A5F;--acc:#FF5722}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -69,6 +69,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #storia .pancia{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:6px 12px;margin:8px 0}
 #storia .pancia span{display:flex;align-items:center;gap:8px}
 #storia .pancia i{width:14px;height:14px;border-radius:50%;flex:none;background:var(--c);box-shadow:0 0 8px var(--c)}
+/* la storia: carta antica, caratteri eleganti */
+#storia article{background:radial-gradient(ellipse at 30% 0%,#FBF5E6,#F1E4C6 70%,#E8D6AE);color:#3B2A1A;font:500 19px/1.5 "Cormorant Garamond",Georgia,serif;border-top:3px double #B08D57}
+#storia h3{font:400 38px/1.05 "IM Fell English",Georgia,serif;color:#5A2E14;letter-spacing:.5px}
+#storia h4{font:italic 400 24px/1.2 "IM Fell English",Georgia,serif;color:#8B3A1E;border-bottom:1px solid #C9AE7C;padding-bottom:3px}
+#storia .sottot{font-style:italic;opacity:.8}
+#storia .sottot+h4+p::first-letter{font:400 3.1em/.8 "IM Fell English",Georgia,serif;float:left;margin:.08em .08em 0 0;color:#8B3A1E}
+#storia b{color:#5A2E14}
+#storia .regole div{background:rgba(255,250,235,.65);border:1px solid #D8C29A}
+#storia .es button{background:#FFF8E8;color:#3B2A1A;border-color:#B08D57;font:600 17px "Cormorant Garamond",Georgia,serif}
+#storia .chiudi{background:#E3D0A8;color:#5A2E14}
+#storia .pancia span{font-size:17px}
 </style>
 </head>
 <body>
