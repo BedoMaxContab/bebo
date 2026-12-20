@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mondo"><div class="tasti" id="s-mondo"></div></div>
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 19 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 20 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -491,9 +491,9 @@ function robot(){
   c.save();c.translate(PX,G+B.y+gall*k);c.scale(k,k);c.translate(0,-L*(11.5+BH));
   const st=B.y<0&&!B.preso?Math.min(.1,Math.abs(B.vy)*.015):0;c.scale((1+.16*PO.sq-st*.5)/Math.sqrt(resp),(1-.16*PO.sq+st)*resp);
   c.rotate(inclina-L*1.45);c.translate(-35,-62);
-  const MO=B.mossa;B.schiena=false;const PIR=!!(MO&&(MO.tipo==="piroetta"||MO.tipo==="voltati")&&MO.yaw!==undefined),cyw=PIR?Math.cos(MO.yaw):1,syw=PIR?Math.sin(MO.yaw):0;
+  const MO=B.mossa;B.schiena=false;const PIR=!!(MO&&(MO.tipo==="piroetta"||MO.tipo==="voltati")&&MO.yaw!==undefined),YP=PIR?0:(L>.05||S>.05?0:(B.yp||0)),TRE=PIR||Math.abs(YP)>.01,cyw=PIR?Math.cos(MO.yaw):Math.cos(YP),syw=PIR?Math.sin(MO.yaw):Math.sin(YP);
   const bracc3D=lato=>{const xs=35+lato*10.5*cyw,xh=35+lato*15.5*cyw;braccino(xs,42,xh,53+Math.sin(t*.4+lato)*1.5,2.6)};
-  const faccia=(dx,larga)=>{c.save();if(PIR){c.translate(35+dx*syw,0);c.scale(Math.max(.04,Math.abs(cyw))*(larga||1),1);c.translate(-35,0);if(cyw<0){c.beginPath();c.rect(0,0,0,0);c.clip()}}};
+  const faccia=(dx,larga)=>{c.save();if(TRE){c.translate(35+dx*syw,0);c.scale(Math.max(.04,Math.abs(cyw))*(larga||1),1);c.translate(-35,0);if(cyw<0){c.beginPath();c.rect(0,0,0,0);c.clip()}}};
   if(MO){if(MO.ang){c.translate(0,MO.tipo==="rotola"?-5:-8);c.translate(35,45);c.rotate(MO.ang);c.translate(-35,-45)}
     if(MO.sx!==undefined){c.translate(35,0);c.scale(Math.abs(MO.sx)<.08?.08*Math.sign(MO.sx||1):MO.sx,1);c.translate(-35,0);B.schiena=MO.sx<0}}
   // cuscino (dorme sdraiato)
@@ -505,6 +505,7 @@ function robot(){
   if(MO&&(MO.tipo==="rotola"||MO.tipo==="capriola"))mano=[26,40];else if(MO&&MO.tipo==="vola")mano=[14,46+Math.sin(t*.5)*3];
   if(L>0){mano=[mano[0]+(30-mano[0])*L,mano[1]+(58-mano[1])*L]}
   if(S>0){sp1=[sp1[0]+(3-sp1[0])*S,sp1[1]+(60.5-sp1[1])*S];mano=[mano[0]+(13-mano[0])*S,mano[1]+(61-mano[1])*S]}
+  if(TRE&&!PIR)sp1=[35+(sp1[0]-35)*cyw+syw*3,sp1[1]];
   if(PIR){bracc3D(syw>0?1:-1)}else braccino(sp1[0],sp1[1],mano[0],mano[1],2.6);
   // corpo
   c.save();c.translate(0,S*1.5);
@@ -534,7 +535,7 @@ function robot(){
   palla(35,23.6,17.6,14.4,MET);faccia(10.5);ell(35,25.4,13.8,8.9,"#121C27");ell(31.5,21,6.5,2,"#26364A");
   // dove guarda: il dito, se lo hai toccato da poco
   let g=Math.max(-2.5,Math.min(2.5,(B.tx-B.x)/k*.05)),gs=0;const GU=B.guarda;if(GU&&Date.now()<GU.fino){g=Math.max(-2.8,Math.min(2.8,(GU.x-B.x)/k*.07));gs=Math.max(-1.4,Math.min(1.4,(GU.y-(G+B.y-40*k))/k*.05))}
-  const chiusi=dorme||B.blink>0;
+  if(TRE&&!PIR)g=Math.max(-2.8,Math.min(2.8,g+syw*3));const chiusi=dorme||B.blink>0;
   if(dorme){ell(29.8,25.8,3.2,.6,LUCE);ell(40.2,25.8,3.2,.6,LUCE)}
   else if(B.preso){palla(29.8,24.8,4,4.8,OCC,.55);palla(40.2,24.8,4,4.8,OCC,.55);ell(28.4,23,1,1.2,"#fff");ell(38.8,23,1,1.2,"#fff")}
   else if(S>.4){[29.8,40.2].forEach(ex=>{c.strokeStyle=LUCE;c.lineWidth=.9;c.beginPath();for(let a=0;a<12;a+=.4){const r=a*.22;const px=ex+Math.cos(a+t*.3)*r,py=25.4+Math.sin(a+t*.3)*r;a?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()})}
@@ -570,6 +571,7 @@ function robot(){
   if(MO&&(MO.tipo==="rotola"||MO.tipo==="capriola"))mano2=[44,40];else if(MO&&MO.tipo==="vola")mano2=[56,46-Math.sin(t*.5)*3];
   if(L>0){mano2=[mano2[0]+(44-mano2[0])*L,mano2[1]+(50-mano2[1])*L]}
   if(S>0){sp2=[sp2[0]+(9-sp2[0])*S,sp2[1]+(57.5-sp2[1])*S];mano2=[mano2[0]+(19-mano2[0])*S,mano2[1]+(58-mano2[1])*S]}
+  if(TRE&&!PIR)sp2=[35+(sp2[0]-35)*cyw+syw*3,sp2[1]];
   if(PIR){bracc3D(syw>0?-1:1)}else braccino(sp2[0],sp2[1],mano2[0],mano2[1],2.6);
   const libero=!dorme&&!B.preso&&S<.3;
   if(B.att&&ATT[B.att.tipo].mano&&(libero||(dorme&&B.att.tipo==="libro"&&L<.3)))ATT[B.att.tipo].mano(B.att,qAtt(),t,h);
@@ -684,8 +686,8 @@ const ATT={
    v.sp=v.sp.filter(s=>(s.vy+=.25*F,s.x+=s.vx*F,s.y+=s.vy*F,s.y<G+4));for(const s of v.sp)ell(s.x,s.y,2,2,"rgba(160,210,255,.9)")}},
  caldaia:{n:"Ripara la caldaia",dove:"*",dur:10000,
   avvio(a){a.v={x:B.x<W/2?B.x+30*k:B.x-30*k,ok:Math.random()<.8};frase(pick(["Tletl? Pistolotl!","Tecnicotl BeBo! Pistolotl!"]))},
-  mani:(a,q,t,h)=>[null,[a.v.x>B.x?56:50,44+Math.sin(t*1.3)*3]],
-  mano(a,q,t,h){OGG.chiave(a.v.x>B.x?56:48,44+Math.sin(B.t*1.3)*3,(a.v.x>B.x?-.3:3.4)+Math.sin(B.t*1.3)*.5)},
+  mani:(a,q,t,h)=>a.v.x>B.x?[null,[56,44+Math.sin(t*1.3)*3]]:[[14,44+Math.sin(t*1.3)*3],null],
+  mano(a,q,t,h){OGG.chiave(a.v.x>B.x?56:14,44+Math.sin(B.t*1.3)*3,(a.v.x>B.x?-.3:3.4)+Math.sin(B.t*1.3)*.5)},
   mondo(a,q){const x=a.v.x,w=19*k,h=27*k;OGG.caldaia(x,G-9*k,w,h,q>.7&&a.v.ok);if(q<.7&&B.t%3<.6){for(let i=0;i<3;i++)ell(x-w/2+rnd(0,w),G-7*k-h*rnd(.1,.9),2,2,"#FFEB3B")}},
   fine(a){if(a.v.ok){umore("festa",3);frase("Tletl acceso, calli totonqui!",true)}else{umore("triste",3);frase("Ayyo... chiamatl tecnicotl!",true)}}},
  caffe:{n:"Pausa caffè",dove:"*",dur:8000,
@@ -747,6 +749,23 @@ function passoMossa(now){const m=B.mossa;if(!m)return;const q=(now-m.inizio)/m.d
   else if(m.tipo==="voltati"){const sm=x=>x*x*(3-2*x);m.yaw=q<.28?Math.PI*sm(q/.28):q<.72?Math.PI+Math.sin((q-.28)*14)*.12:Math.PI*(1+sm((q-.72)/.28))}
   else if(m.tipo==="vola"){B.volo=true;const alt=Math.pow(Math.sin(Math.PI*Math.min(1,q*1.05)),.6);B.y=-alt*(G-70*k);B.x=Math.max(40,Math.min(W-40,m.x0+Math.sin(q*Math.PI*2)*W*.28));B.tx=B.x;m.ang=Math.sin(q*Math.PI*6)*.15*alt;B.vy=0}
   else if(m.tipo==="corsa"){const p=Math.floor(q*4);if(p!==m.p){m.p=p;B.tx=p%2?W*.15:W*.85}B.x+=(B.tx-B.x)*.08*F;if(Math.random()<.4)B.coriandoli.push({x:B.x,y:G-2,vx:(B.x<B.tx?-1:1)*rnd(.3,1.2),vy:-rnd(.1,.6),c:"rgba(190,180,160,.7)"});if(B.y===0&&Math.random()<.04)B.vy=-3}}
+/* posa di 3/4: si gira verso quello che sta facendo, come nella realtà */
+function latoPosa(){if(B.umore==="dorme"||B.preso||B.smontato||P.nanna||B.tel)return 0;const MO=B.mossa;
+  if(MO&&MO.tipo!=="corsa")return 0;
+  if(B.annaffia)return B.annaffia.fx>B.x?1:-1;
+  const a=B.att;if(a&&ATT[a.tipo]){const v=a.v||{},T=a.tipo;
+    if(T==="dipinge")return v.dx||0;
+    if(T==="caldaia")return v.x>B.x?1:-1;
+    if(T==="cucina"||T==="telescopio")return .8;
+    if(T==="pupazzo")return v.x>B.x?1:-1;
+    if(T==="aquilone")return B.x<W/2?.8:-.8;
+    if(T==="bolle")return .6;
+    if(T==="palla"&&v.x!==undefined)return Math.abs(v.x-B.x)>8?Math.sign(v.x-B.x):0;
+    if(T==="farfalla"&&v.x!==undefined&&!v.s)return Math.abs(v.x-B.x)>8?Math.sign(v.x-B.x)*.8:0;
+    if(T==="pozzanghere"&&v.x!==undefined)return Math.abs(v.x-B.x)>15?Math.sign(v.x-B.x)*.8:0;
+    if(T!=="nascondino"&&T!=="caffe"&&T!=="starnuto")return 0}
+  const d=B.tx-B.x;return Math.abs(d)>22*k?Math.sign(d)*.75:0}
+function passoPosa(){const tg=latoPosa()*.62;B.yp=(B.yp||0)+(tg-(B.yp||0))*Math.min(1,.07*F)}
 function fermaScena(){B.mossa=null;B.volo=false;if(B.att){if(B.umore==="dorme"&&B.att.tipo==="libro")umore("normale");B.att=null;B.cibo=null}}
 let ultimeScene=[],prossVolta=Date.now()+20000+Math.random()*20000;
 function inventa(forza){if(B.gioco||P.nanna||B.tel||B.annaffia)return;
@@ -916,7 +935,7 @@ function passo(ts){
   else if(B.umore==="normale"&&now>B.prossima&&sbloccato){B.prossima=now+6000+Math.random()*10000;const r=Math.random(),hh=new Date().getHours();if(hh>=7&&hh<22&&now>prossVolta){prossVolta=now+60000+Math.random()*50000;mossa("voltati")}else if(r<.3){inventa();}else if(r<.5){mossa(pick(["vola","rotola","piroetta","capriola","corsa"]))}else if(r<.62)B.tx=W*(.2+Math.random()*.6);else if(r<.65)B.vy=-4.5;else if(r<.85){fumetto(fraseCoerente());B.parla=12;dici(parole(B.testo))}else B.saluta=25}
   // movimento
   if(B.umore!=="dorme"&&!B.mossa){B.x+=(B.tx-B.x)*.015*F}
-  passoMossa(now);
+  passoMossa(now);passoPosa();
   if(!B.preso&&!B.volo){B.vy+=.3*F;B.y+=B.vy*F;if(B.y>0){B.y=0;if(B.vy>3&&B.pose){B.pose.sq=Math.min(1,B.vy/8);if(B.vy>7){fumetto("Pataplotl!",1.6);B.parla=5}}B.vy=B.umore==="festa"?-3.5-Math.random()*1.5:0}}
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
   sfondo();robot();effetti();posFumetto();
