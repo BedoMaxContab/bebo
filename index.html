@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 27 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 28 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -284,7 +284,7 @@ cv.addEventListener("click",e=>{if(B.noClick){B.noClick=false;return}sblocca();B
   if(B.smontato&&!B.gioco){rimonta();P.allegria=lim(P.allegria+2);return}
   if(B.gioco){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const i=B.gioco.stelle.findIndex(s=>Math.hypot(s.x-x,s.y-y)<34);if(i>=0){const s=B.gioco.stelle.splice(i,1)[0];B.gioco.punti++;B.vy=-4;for(let j=0;j<10;j++)B.coriandoli.push({x:s.x,y:s.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,c:"#FFE066"});if(B.gioco.punti%3===0){fumetto("Ahuiyac!",1.2);B.parla=6}}return}
   if(B.svegliando)return;if(P.nanna){nanna(false);disegnaBarre();return}
-  P.allegria=lim(P.allegria+2);if(B.umore==="dorme"&&!B.tel){if(B.uovo&&!P.nanna){apriUovo();return}risveglio();return}if(B.tel){B.tel=false;B.telT=0;segnaTasti();sveglia();umore("normale");frase("Niltze!",true);return}rispostaTocco()});
+  P.allegria=lim(P.allegria+2);if(B.umore==="dorme"&&!B.tel){if(B.uovo){apriUovo();return}risveglio();return}if(B.tel){B.tel=false;B.telT=0;segnaTasti();sveglia();umore("normale");frase("Niltze!",true);return}rispostaTocco()});
 
 /* ---------- BeBo da accudire (come i vecchi animaletti elettronici) ---------- */
 const STAT=[["pancia","Pancia","#FF9800"],["energia","Energia","#3F6FD8"],["allegria","Allegria","#FF4FA3"],["pulizia","Pulizia","#00BCD4"],["fiori","Fiori","#43A047"]];
@@ -342,7 +342,7 @@ function mangia(k){const v=CIBI[k];sveglia();if(P.pancia>92){umore("normale");fr
   B.cibo={k,fine:Date.now()+2800};B.ultimoCibo=Date.now();P.pancia=lim(P.pancia+v.p);P.energia=lim(P.energia+v.e);P.allegria=lim(P.allegria+v.a);umore("felice",3);frase((k.charAt(0).toUpperCase()+k.slice(1))+"! Gnam gnam!",true)}
 function lava(){sveglia();B.bolle=[];for(let i=0;i<40;i++)B.bolle.push({x:B.x+(Math.random()-.5)*30*k,y:G-Math.random()*60*k,r:(2+Math.random()*4)*k/3,v:.3+Math.random()*.6});P.pulizia=100;P.allegria=lim(P.allegria+4);umore("felice",3.5);frase("Atl! Ahuiyac!",true)}
 function coccole(){sveglia();P.allegria=lim(P.allegria+12);B.saluta=30;umore("felice",3);for(let i=0;i<8;i++)B.coriandoli.push({x:B.x+(Math.random()-.5)*40*k/3,y:G-55*k,vx:(Math.random()-.5)*.8,vy:-.8-Math.random()*.6,c:"#FF6FA8",cuore:1});frase("Tlazohcamati"+tu(.7)+"! Cualli-cualli!",true)}
-function nanna(si){P.nanna=si;etichettaNanna();if(si){umore("dorme");fumetto("Yohualtl...",2.5);verso("sbadiglio")}else risveglio();salva()}
+function nanna(si){const eraUovo=P.nannaUovo;P.nanna=si;etichettaNanna();if(si){P.nannaUovo=true;fermaScena();umore("dorme");fumetto("Yohualtl...",2.5);verso("sbadiglio")}else{P.nannaUovo=false;if(eraUovo)apriUovo();else risveglio()}salva()}
 /* si sveglia piano: apre gli occhi, sbadiglia, si alza lento, inciampa, sbaglia il saluto e poi saluta giusto */
 function salutoGiusto(){const h=new Date().getHours();return h>=5&&h<12?"Buongiorno!":h<18?"Buon pomeriggio!":h<22?"Buonasera!":"Ma è ancora notte!"}
 function risveglio(){const tok=Date.now();B.svegliando=tok;B.zeta=[];P.nanna=false;etichettaNanna();umore("dorme");B.lentoAlza=true;B.restaGiu=true;fumetto("Mmm...",1.8);
@@ -367,7 +367,7 @@ setInterval(()=>{const now=Date.now();
   if(B.smontato&&now>B.fineSmonta&&P.energia>=10&&!B.preso)rimonta()},1000);
 setInterval(()=>{const now=Date.now();if(freddo()&&!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&B.umore==="normale"&&now>(B.prossFreddo||0)){B.prossFreddo=now+22000;frase(pick(["Brrr... cecec! Coprimi!","Cecec... calli?","Etciù! Cecec!"]),true)}},1000);
 setInterval(salva,5000);
-(function avvio(){const h=new Date().getHours();if(h>=22||h<7){P.nanna=true;P.posto="casa";umore("dorme")}else{P.nanna=false;P.posto=estate()?"mare":(P.posto==="mare"?"giardino":P.posto)}etichettaNanna();salva()})();
+(function avvio(){const h=new Date().getHours();if(h>=22||h<7){P.nanna=true;P.nannaUovo=false;P.posto="casa";umore("dorme")}else{P.nanna=false;P.posto=estate()?"mare":(P.posto==="mare"?"giardino":P.posto)}etichettaNanna();salva()})();
 disegnaBarre();etichettaNanna();etichettaCopri();
 
 /* ---------- barra delle sezioni in fondo e pannelli ---------- */
@@ -400,7 +400,7 @@ const nomeIn=document.getElementById("nome");nomeIn.value=NOME;
 document.getElementById("nome-ok").addEventListener("click",()=>{NOME=nomeIn.value.trim().slice(0,20);try{localStorage.setItem("bebo-nome",NOME)}catch(e){}nomeIn.blur();sveglia();if(NOME){umore("felice",3);B.saluta=30;frase("Niltze "+NOME+"! Ahuiyac!",true)}else frase("Cualli!",true)});
 /* ---------- Fagli una domanda: risponde col vero se sa, altrimenti fa l'indovino ---------- */
 const domEl=document.getElementById("domanda"),domIn=document.getElementById("dom-testo");
-const ESEMPI=["Che ore sono?","Come stai?","Hai fame?","Che tempo fa?","Quanti anni hai?","Domani piove?","Vinco al lotto?"];
+const ESEMPI=["Che ore sono?","Ora dormi","Come stai?","Hai fame?","Che tempo fa?","Quanti anni hai?","Domani piove?","Vinco al lotto?"];
 document.getElementById("dom-es").innerHTML=ESEMPI.map(e=>`<button type="button">${e}</button>`).join("");
 document.getElementById("dom-es").addEventListener("click",ev=>{const b=ev.target.closest("button");if(b){domIn.value=b.textContent;chiedi()}});
 document.getElementById("dom-form").addEventListener("submit",ev=>{ev.preventDefault();chiedi()});
@@ -410,6 +410,7 @@ const GIORNI=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì"
 function nor(t){return " "+t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" "}
 const ha=(q,...w)=>w.some(x=>q.includes(x));
 function rispostaVera(q){const d=new Date(),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,"0"),me=MONDO.meteo,m=momento();
+  if(ha(q," dormi "," vai a dormire"," va a dormire"," a nanna"," fai la nanna"," buonanotte"," buona notte"," riposati"," riposa "," chiuditi"," nanna "))return{t:pick(["Quema… yohualtl!","Cochi, cochi… buonanotte!","Quema! Mi chiudo nel guscio… yohualtl."]),v:["yohualtl"],azione:"nanna"};
   if(ha(q,"domani","dopodomani","settimana prossima","anno prossimo"," futuro"))return null; // il futuro non lo sa: indovino
   if(ha(q,"che ore","che ora","ora e ","ore sono","orario"))return{t:`Sono le ${hh}:${mm}!`+(hh>=22||hh<6?" È ora di nanna… yohualtl!":""),v:["tlein"],o:"orologio"};
   if(ha(q,"che giorno","che data","quanti ne abbiamo","giorno e oggi","che mese"))return{t:`Oggi è ${GIORNI[d.getDay()]} ${d.getDate()} ${MESI[d.getMonth()]}!`,v:["cualli"]};
@@ -436,7 +437,7 @@ function chiedi(){const raw=domIn.value.trim();if(!raw){domIn.focus();return}dom
   // ci pensa: si gratta la testa, l'antenna gira
   fermaScena();umore("pensa",R.indov?3.2:1.6);fumetto(R.indov?pick(["Mmmh… fammi pensare…","Tlein? Tlein…","Mmh… le antenne stanno cercando…"]):"Mmh…",R.indov?3:1.4);B.parla=6;
   const tAnt=R.indov?setInterval(()=>{B.antv+=(Math.random()<.5?-1:1)*1.6},260):0;
-  setTimeout(()=>{clearInterval(tAnt);if(R.o){B.oggetto=R.o;B.fine=Date.now()+4500}umore(R.u||"normale",3);fumetto(R.t,5);B.parla=14;dici(R.v,true);if(R.cuori)for(let i=0;i<8;i++)B.coriandoli.push({x:B.x,y:G-50*k,vx:rnd(-.9,.9),vy:-rnd(.6,1.3),c:"#FF6FA8",cuore:1})},R.indov?3200:1500)}
+  setTimeout(()=>{clearInterval(tAnt);if(R.azione==="nanna"){umore("normale");frase(R.t,true);setTimeout(()=>{nanna(true);disegnaBarre()},1600);return}if(R.o){B.oggetto=R.o;B.fine=Date.now()+4500}umore(R.u||"normale",3);fumetto(R.t,5);B.parla=14;dici(R.v,true);if(R.cuori)for(let i=0;i<8;i++)B.coriandoli.push({x:B.x,y:G-50*k,vx:rnd(-.9,.9),vy:-rnd(.6,1.3),c:"#FF6FA8",cuore:1})},R.indov?3200:1500)}
 document.getElementById("st-chiudi").addEventListener("click",chiudiStoria);
 storia.addEventListener("click",e=>{if(e.target===storia)chiudiStoria()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!storia.hidden)chiudiStoria()});
@@ -538,8 +539,8 @@ function robot(){
   const e=emo(),t=B.t,dorme=B.umore==="dorme",triste=e==="triste",felice=e==="felice"||e==="festa",pensa=e==="pensa",stanco=P.energia<25&&!dorme;
   const PO=B.pose||(B.pose={lie:0,sm:0,sq:0});
   // a nanna (la notte) si corica sul fieno; quando si annoia o riposa si chiude a uovo, come EVE (BEDO)
-  const uoT=dorme&&!P.nanna&&!B.preso&&!B.att&&!B.restaGiu?1:0;PO.uo=(PO.uo||0)+(uoT-(PO.uo||0))*(uoT?.04:.07)*F;if(Math.abs(PO.uo-uoT)<.003)PO.uo=uoT;const U=PO.uo*PO.uo*(3-2*PO.uo);B.uovo=PO.uo>.5;
-  const lieT=((dorme&&!uoT)||B.restaGiu)&&!B.preso?1:0;PO.lie+=(lieT-PO.lie)*(B.lentoAlza?.012:.035)*F;
+  const uoT=dorme&&(!P.nanna||P.nannaUovo)&&!B.preso&&!B.att&&!B.restaGiu?1:0;PO.uo=(PO.uo||0)+(uoT-(PO.uo||0))*(uoT?.04:.07)*F;if(Math.abs(PO.uo-uoT)<.003)PO.uo=uoT;const U=PO.uo*PO.uo*(3-2*PO.uo);B.uovo=PO.uo>.5;
+  const lieT=((dorme&&!uoT&&!(P.nannaUovo&&B.att))||B.restaGiu)&&!B.preso?1:0;PO.lie+=(lieT-PO.lie)*(B.lentoAlza?.012:.035)*F;
   const smT=B.smontato&&!dorme&&!B.preso?1:0;PO.sm+=(smT-PO.sm)*(smT?.05:.16)*F;if(Math.abs(PO.sm-smT)<.002)PO.sm=smT;
   PO.sq=Math.max(0,PO.sq-.07*F);
   const L=PO.lie,S=PO.sm;
