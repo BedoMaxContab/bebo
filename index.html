@@ -30,8 +30,6 @@ canvas{display:block;width:100%;height:100%}
 #fum.su{opacity:1;transform:scale(1)}
 #fum::after{content:"";position:absolute;bottom:-16px;left:var(--cx,30%);width:22px;height:22px;background:#fff;border-right:3px solid #111;border-bottom:3px solid #111;transform:skewX(-25deg) rotate(45deg);border-radius:0 0 6px 0}
 #stato{position:absolute;left:12px;bottom:10px;color:#D7E4F3;font-size:14px;background:#0F2238CC;padding:4px 10px;border-radius:14px}
-#via{position:absolute;inset:0;display:grid;place-items:center;background:#0E1D31E6;color:#fff;border:0;font:800 22px Nunito,sans-serif;width:100%;cursor:pointer}
-#via span{display:block;font-size:15px;font-weight:600;color:#B9CCE4;margin-top:6px}
 #schede{flex:none;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.12);z-index:5}
 #schede button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;border:0;background:none;color:var(--ink);font:800 12px Nunito,sans-serif;border-radius:14px;cursor:pointer;opacity:.75}
 #schede button svg{width:26px;height:26px}
@@ -165,7 +163,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div id="fum"></div>
   <div id="stato">Normale</div>
   <div id="anelli"></div>
-  <button id="via">Tocca per svegliare BeBo<span>(serve un tocco per sentire la voce)</span></button>
 </div>
 <div id="pannello" hidden role="dialog" aria-labelledby="ptit">
   <div class="ptesta"><b id="ptit">Cura</b><button id="pchiudi" aria-label="Chiudi">✕</button></div>
@@ -174,7 +171,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mondo"><div class="tasti" id="s-mondo"></div></div>
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 23 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 25 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -188,7 +185,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const BEBOTL={niltze:"ciao","quen tinemi":"come stai",tlazohcamati:"grazie",quema:"sì",amo:"no",cualli:"bene","cualli-cualli":"benissimo",ahuiyac:"che bello",yohualtl:"buonanotte",nehuatl:"io",tehuatl:"tu",bedotl:"Bedo",tecnicotl:"tecnico",buonotl:"buono",chiamatl:"chiamata",messaggiotl:"messaggio",segreteriatl:"segreteria",calli:"casa",tletl:"caldaia",atl:"acqua",totonqui:"caldo",cecec:"freddo",tepoztli:"attrezzi",caloriferotl:"termosifone",pistolotl:"chiave inglese",tlacualli:"cibo",xocolatl:"cioccolato",caffetl:"caffè",pizzatl:"pizza",ciambelotl:"ciambella",tonatiuh:"sole",metztli:"luna",xochitl:"fiore",quiahuitl:"pioggia",cochi:"dormo",mitotia:"balliamo",cuica:"cantiamo",ayyo:"oh no",tlein:"cosa",pataplotl:"che botto",goltl:"gol"};
 const FRASI_IT=[["ayyo! messaggiotl!","Messaggio!"],["segreteriatl! ",""],["tletl acceso, calli totonqui","caldaia accesa, casa calda"],["calli cecec","casa fredda"],["tepoztli pronto","attrezzi pronti"],["xochitl per","un fiore per"],["quiahuitl...","piove..."]];
-const FRASI=["Niltze! Quen tinemi?","Caffetl? Cualli-cualli!","Xocolatl... ahuiyac!","Tlazohcamati!","Nehuatl + tehuatl = squadra!","Tletl acceso, calli totonqui!","Tonatiuh! Ahuiyac!","Tlein? Tlein?","Mitotia, mitotia!","Cuica, cuica, la la la!","Pizzatl a pranzo? Quema!","Buonotl finito: cualli!","Tepoztli pronto!","Quiahuitl... ombrello!","Ciambelotl per tutti!","Calli cecec? Arriva il tecnicotl!","Bedotl ci guarda: lavoriamo!","Bedotl sarebbe fiero di me!","Niltze Bedotl! Quen tinemi?","Bedotl dice: prima il caffetl!","Nehuatl + Bedotl = squadra!","Xochitl per te!","Metztli... yohualtl!","Goltl! Forza!"];
+const FRASI=["Niltze! Quen tinemi?","Caffetl? Cualli-cualli!","Xocolatl... ahuiyac!","Tlazohcamati!","Nehuatl + tehuatl = squadra!","Tletl acceso, calli totonqui!","Tonatiuh! Ahuiyac!","Tlein? Tlein?","Mitotia, mitotia!","Cuica, cuica, la la la!","Pizzatl a pranzo? Quema!","Buonotl finito: cualli!","Tepoztli pronto!","Quiahuitl... ombrello!","Ciambelotl per tutti!","Calli cecec? Arriva il tecnicotl!","Bedotl ci guarda: lavoriamo!","Bedotl! Dove sei? Niltze!","Tlazohcamati, Bedotl!","Bedotl dice: prima il lavoro, poi il caffetl!","Bedotl mi ha insegnato il tletl!","Quando torna Bedotl?","Bedotl sarebbe fiero di me!","Niltze Bedotl! Quen tinemi?","Bedotl dice: prima il caffetl!","Nehuatl + Bedotl = squadra!","Xochitl per te!","Metztli... yohualtl!","Goltl! Forza!"];
 const PAROLE=Object.keys(BEBOTL).sort((a,b)=>b.length-a.length);
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function parole(t){t=" "+t.toLowerCase().replace(/[^a-z\- ]+/g," ")+" ";const tr=[];for(const p of PAROLE){let i=t.indexOf(" "+p+" ");if(i<0&&!p.includes("-"))i=t.indexOf(" "+p+"-");if(i>=0&&!tr.some(q=>q[1].includes(p)))tr.push([i,p])}return tr.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
@@ -272,8 +269,10 @@ function sblocca(){
 document.addEventListener("pointerdown",()=>{if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})},true);
 function sveglia(){if(B.umore==="dorme"){umore("normale")}B.zeta=[];if(B.smontato)rimonta(true)}
 function dormi(){umore("dorme");fumetto("Yohualtl...",2.5);verso("sbadiglio")}
-const via=document.getElementById("via");
-via.addEventListener("click",()=>{sblocca();via.remove();B.ultimoTocco=Date.now();if(P.nanna||B.umore==="dorme"){risveglio();return}umore("felice",3);B.saluta=30;frase("Niltze! "+salutoGiusto()+" Quen tinemi?",true)});
+// si apre gia' pronto, nello stato giusto per l'ora: di notte dorme, di giorno saluta (BEDO: niente "tocca per svegliare")
+// la voce si sblocca da sola al primo tocco in qualunque punto
+for(const ev of ["pointerdown","touchend","click"])document.addEventListener(ev,()=>sblocca(),{capture:true,passive:true});
+setTimeout(()=>{B.ultimoTocco=Date.now();if(P.nanna||B.umore==="dorme"){umore("dorme");return}umore("felice",3);B.saluta=30;fumetto("Niltze! "+salutoGiusto()+" Quen tinemi?",3.5);B.parla=12},700);
 cv.addEventListener("click",e=>{if(B.noClick){B.noClick=false;return}sblocca();B.ultimoTocco=Date.now();
   if(B.smontato&&!B.gioco){rimonta();P.allegria=lim(P.allegria+2);return}
   if(B.gioco){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const i=B.gioco.stelle.findIndex(s=>Math.hypot(s.x-x,s.y-y)<34);if(i>=0){const s=B.gioco.stelle.splice(i,1)[0];B.gioco.punti++;B.vy=-4;for(let j=0;j<10;j++)B.coriandoli.push({x:s.x,y:s.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,c:"#FFE066"});if(B.gioco.punti%3===0){fumetto("Ahuiyac!",1.2);B.parla=6}}return}
@@ -324,6 +323,7 @@ function rispostaTocco(){const now=Date.now();tocchi=tocchi.filter(x=>now-x<6000
   if(B.ultimoCibo&&now-B.ultimoCibo<60000){umore("felice",2.5);frase("Tlazohcamati per il tlacualli!",true);return}
   const h=new Date().getHours(),me=MONDO.meteo,g=aperto(),op=[];if(P.posto==="mare"&&me==="sereno"&&momento()==="giorno")op.push("Tonatiuh e atl! Che bello il mare!");
   if(h>=6&&h<11)op.push("Niltze! Buongiorno! Caffetl?");else if(h>=11&&h<14)op.push("Niltze! Pizzatl a pranzo?");else if(h>=14&&h<18)op.push("Niltze! Tutto cualli?");else if(h>=18&&h<22)op.push("Niltze! Buonasera!");else op.push("Ayyo... è tardi. Yohualtl!");
+  if(Math.random()<.25)op.push(pick(["Niltze! Hai visto Bedotl?","Bedotl è il mio capo! Ahuiyac!","Salutami Bedotl!"]));
   if(me==="pioggia")op.push(g?"Quiahuitl! Che fortuna l'ombrello!":"Quiahuitl fuori... in calli si sta cualli!");
   else if(me==="neve")op.push(g?"Cecec! Facciamo un pupazzo?":"Cecec fuori... calli totonqui!");
   else if(g&&momento()==="giorno")op.push("Tonatiuh! Si sta bene fuori!");
@@ -993,7 +993,7 @@ function passo(ts){
   else if(B.gioco||P.nanna||B.annaffia||B.att||B.mossa){if(P.nanna&&B.umore!=="dorme")umore("dorme")}
   else if(B.umore==="normale"&&now-B.ultimoTocco>120000){dormi()}
   // vita normale
-  else if(B.umore==="normale"&&now>B.prossima&&sbloccato){B.prossima=now+6000+Math.random()*10000;const r=Math.random(),hh=new Date().getHours();if(hh>=7&&hh<22&&now>prossVolta){prossVolta=now+60000+Math.random()*50000;mossa("voltati")}else if(r<.3){inventa();}else if(r<.5){mossa(pick(["vola","rotola","piroetta","capriola","corsa"]))}else if(r<.62)B.tx=W*(.2+Math.random()*.6);else if(r<.65)B.vy=-4.5;else if(r<.85){fumetto(fraseCoerente());B.parla=12;dici(parole(B.testo))}else B.saluta=25}
+  else if(B.umore==="normale"&&now>B.prossima){B.prossima=now+6000+Math.random()*10000;const r=Math.random(),hh=new Date().getHours();if(hh>=7&&hh<22&&now>prossVolta){prossVolta=now+60000+Math.random()*50000;mossa("voltati")}else if(r<.3){inventa();}else if(r<.5){mossa(pick(["vola","rotola","piroetta","capriola","corsa"]))}else if(r<.62)B.tx=W*(.2+Math.random()*.6);else if(r<.65)B.vy=-4.5;else if(r<.85){fumetto(fraseCoerente());B.parla=12;dici(parole(B.testo))}else B.saluta=25}
   // movimento
   // camminata naturale: parte piano, accelera, frena e si ferma (niente scatti)
   {const v0=B.vx||0;if(B.umore!=="dorme"&&!B.mossa&&!B.preso&&!B.salto){const AN=B.and=andatura(),d=B.tx-B.x,w=.055*Math.sqrt(AN.a);let a=w*w*d-2*w*v0;const am=.1*k/3*AN.a;a=Math.max(-am*1.6,Math.min(am*1.6,a));if(Math.sign(a)===Math.sign(v0)||!v0)a=Math.max(-am,Math.min(am,a));B.vx=v0+a*F;const vm=3.1*k/3*AN.v;if(Math.abs(B.vx)>vm)B.vx=Math.sign(B.vx)*vm;if(Math.abs(d)<.4&&Math.abs(B.vx)<.03){B.vx=0}B.x+=B.vx*F;
