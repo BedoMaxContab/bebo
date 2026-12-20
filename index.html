@@ -141,6 +141,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   <h4>Come prendersi cura di lui</h4>
   <p>Dagli da mangiare, lavalo, fallo giocare a prendere le stelle, mettilo a nanna e fagli le coccole. Se lo trascuri diventa triste e te lo dice nella sua lingua, ma <b>non muore mai</b>: aspetta solo che torni da lui.</p>
+  <h4>Un segno sulla nuca</h4>
+  <p>Quando si gira, sulla nuca si vede un piccolo segno a spirale con scritto <b>N°1</b>. Bedo dice che c'era già quando l'ha montato… e nessuno sa chi ce l'abbia messo.</p>
   <p style="text-align:center;font-style:italic;font-size:21px;margin-top:22px">… ma questa è tutta fantasia.</p>
 </article></div>
 <div id="palco">
@@ -157,7 +159,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mondo"><div class="tasti" id="s-mondo"></div></div>
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 17 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 18 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -548,7 +550,11 @@ function robot(){
   else if(triste||S>.4){c.beginPath();c.lineWidth=.9;c.strokeStyle=LUCE;c.arc(35,33,2.2,Math.PI*1.15,Math.PI*1.85);c.stroke()}
   else if(dorme){ell(35,31.2,1,.7+Math.sin(t*.06)*.3,LUCE)}
   else{c.beginPath();c.lineWidth=.9;c.lineCap="round";c.strokeStyle=LUCE;c.arc(35,29.6,2.4,Math.PI*.2,Math.PI*.8);c.stroke()}
-  c.restore();if(PIR&&cyw<0){c.save();c.translate(35-10.5*syw,0);c.scale(Math.abs(cyw),1);for(let i=0;i<4;i++)linea(-5,21+i*2.4,5,21+i*2.4,.7,"#8496A9");ell(0,31,3,1,"#93A3B4");c.restore()}
+  c.restore();if(PIR&&cyw<0){c.save();c.translate(35-10.5*syw,0);c.scale(Math.abs(cyw),1);const SIM="spirale";
+    if(SIM!=="chiave"){c.strokeStyle="#9C6B30";c.lineWidth=.8;c.beginPath();c.arc(0,22,5.2,0,7);c.stroke();c.beginPath();for(let a=0;a<13;a+=.25){const r=.35*a;const x=Math.cos(a)*r,y=22+Math.sin(a)*r;a?c.lineTo(x,y):c.moveTo(x,y)}c.lineWidth=.7;c.stroke();
+      for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;ell(Math.cos(a)*6.6,22+Math.sin(a)*6.6,.7,.7,"#9C6B30")}c.fillStyle="#9C6B30";c.font="bold 2.6px Georgia,serif";c.textAlign="center";c.fillText("N°1",0,31.5);c.textAlign="start"}
+    else{for(let i=0;i<4;i++)linea(-5,21+i*2.4,5,21+i*2.4,.7,"#8496A9")}
+    c.restore()}
   if(P.coperto){c.beginPath();c.moveTo(17.5,19);c.quadraticCurveTo(19,3.5,35,3);c.quadraticCurveTo(51,3.5,52.5,19);c.closePath();c.fillStyle="#C62828";c.fill();c.save();c.clip();for(let i=0;i<5;i++){c.fillStyle=i%2?"#FFFFFF":"#B71C1C";c.fillRect(15,5+i*2.2,42,1)}c.restore();rr(16.5,16.5,37,4.2,2);c.fillStyle="#FFFFFF";c.fill();c.strokeStyle="#E0E0E0";c.lineWidth=.3;for(let i=0;i<12;i++){c.beginPath();c.moveTo(18+i*3,17);c.lineTo(18+i*3,20.4);c.stroke()}ell(35,2.4,3.4,3.2,"#FFFFFF");ell(34,1.6,1.4,1.1,"#F5F5F5")}
   if(B.schiena){palla(35,25,14.6,9.8,["#93A3B4","#B4C1CE","#CFD8E3","#E4EAF1","#F5F8FB"]);ell(35,30,3.5,1,"#8496A9")}
   ell(26,15.2,4.5,2,"#FFFFFF");
