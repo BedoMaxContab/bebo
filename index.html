@@ -189,7 +189,7 @@ const AZ=[
  {id:"posto",n:"Vai in casa",c:"#8D6E63",f(){vaiIn(P.posto==="casa"?"giardino":"casa")}},
  {id:"pioggia",n:"Fai piovere",c:"#5C8DB8",f(){meteo("pioggia")}},
  {id:"neve",n:"Fai nevicare",c:"#B0C4DE",f(){meteo("neve")}},
- {id:"sole",n:"Torna il sole",c:"#FFC107",f(){MONDO.forzaGiorno=Date.now()+300000;meteo("sereno");frase("Tonatiuh! Ahuiyac!",true)}},
+ {id:"sole",n:"Torna il sole",c:"#FFC107",f(){chiediSole()}},
  {id:"vola",n:"Vola",c:"#29B6F6",f(){mossa("vola")}},
  {id:"rotola",n:"Rotola",c:"#8D6E63",f(){mossa("rotola")}},
  {id:"piroetta",n:"Piroetta",c:"#AB47BC",f(){mossa("piroetta")}},
@@ -390,7 +390,7 @@ function robot(){
   if(L>.2){c.globalAlpha=Math.min(1,(L-.2)*1.6);c.save();c.translate(15,23.6-h);rr(-5,-14,10,28,4);c.fillStyle=lg(-5,0,5,0,[[0,"#C5CAE9"],[1,"#FFFFFF"]]);c.fill();c.strokeStyle="#9FA8DA";c.lineWidth=.4;c.stroke();c.restore();c.globalAlpha=1}
   // braccia: posizioni
   let mano=[18+Math.sin(t*.1),52],sp1=[24.5,42];
-  if(B.preso)mano=[20,57+Math.sin(t*.35)*2];else if(B.saluta>0)mano=[16,30+Math.sin(t*.6)*5];else if(e==="festa")mano=[15,28+Math.sin(t*.5)*6];else if(triste||stanco)mano=[25,56];else if(B.oggetto)mano=[16,38];
+  if(B.preso)mano=[20,57+Math.sin(t*.35)*2];else if(B.oggetto==="orologio")mano=[13,31];else if(B.saluta>0)mano=[16,30+Math.sin(t*.6)*5];else if(e==="festa")mano=[15,28+Math.sin(t*.5)*6];else if(triste||stanco)mano=[25,56];else if(B.oggetto)mano=[16,38];
   const AM=B.att&&ATT[B.att.tipo].mani?ATT[B.att.tipo].mani(B.att,qAtt(),t,h):null;if(AM&&AM[0]&&!dorme&&!B.preso)mano=AM[0];
   if(MO&&(MO.tipo==="rotola"||MO.tipo==="capriola"))mano=[26,40];else if(MO&&MO.tipo==="vola")mano=[14,46+Math.sin(t*.5)*3];
   if(L>0){mano=[mano[0]+(30-mano[0])*L,mano[1]+(58-mano[1])*L]}
@@ -451,6 +451,10 @@ function robot(){
   if(B.annaffia&&B.annaffia.fase==="versa"&&libero)OGG.annaffiatoio(55,38,-.35);
   if(B.cibo&&Date.now()<B.cibo.fine&&libero){const q=Math.abs(Math.sin(t*.7)),kk=B.cibo.k,yy=33-h+q*1.5;
     if(kk==="caffetl")OGG.tazzina(44,yy,.95);else if(kk==="pizzatl")OGG.pizza(44,yy,.5);else if(kk==="ciambelotl")OGG.ciambella(44,yy);else OGG.cioccolato(44,yy,.3)}
+  if(B.oggetto==="orologio"&&libero){const d=new Date(),hh=d.getHours()%12+d.getMinutes()/60,mm=d.getMinutes()+d.getSeconds()/60;c.save();c.translate(10,24+Math.sin(t*.5)*.6);
+    linea(-4.5,5.5,-6,8,1,"#5D4037");linea(4.5,5.5,6,8,1,"#5D4037");c.beginPath();c.arc(-4.2,-5.2,2.6,Math.PI,0);c.fillStyle="#C62828";c.fill();c.beginPath();c.arc(4.2,-5.2,2.6,Math.PI,0);c.fill();linea(0,-6.8,0,-8.2,1,"#5D4037");
+    ell(0,0,7.2,7.2,"#C62828");ell(0,0,6,6,"#FFFDF5");for(let i=0;i<12;i++){const a=i*Math.PI/6;linea(Math.sin(a)*4.8,-Math.cos(a)*4.8,Math.sin(a)*5.5,-Math.cos(a)*5.5,i%3?.3:.6,"#37474F")}
+    const ah=hh/12*Math.PI*2,am=mm/60*Math.PI*2;linea(0,0,Math.sin(ah)*3,-Math.cos(ah)*3,.8,"#263238");linea(0,0,Math.sin(am)*4.4,-Math.cos(am)*4.4,.5,"#263238");ell(0,0,.6,.6,"#C62828");ell(-2.6,-3,1.4,.7,"rgba(255,255,255,.6)");c.restore()}
   if(B.oggetto==="busta"&&e==="avviso"&&libero)OGG.busta(12,35,-.15);
   if(B.oggetto==="telefono"&&e==="avviso"&&libero)OGG.telefono(13,34,-.15+Math.sin(t*2.2)*.08,"chiamata");
   if(B.tel&&!dorme&&libero)OGG.telefono(47,25-h,.35);
@@ -583,7 +587,7 @@ setInterval(()=>{const a=B.att;if(!a)return;const A=ATT[a.tipo],q=qAtt();if(A.og
 const MONDO={meteo:"sereno",fineMeteo:0,prossMeteo:Date.now()+60000+Math.random()*60000,prossPosto:Date.now()+240000,gocce:[],fiocchi:[],neve:0,nuvole:[],fade:0};
 for(let i=0;i<4;i++)MONDO.nuvole.push({x:Math.random(),y:.06+Math.random()*.22,s:.6+Math.random()*.7,v:.00004+Math.random()*.00006});
 function oraDec(){const d=new Date();return d.getHours()+d.getMinutes()/60}
-function momento(){if((MONDO.forzaGiorno||0)>Date.now())return"giorno";const h=oraDec();if(h>=7.5&&h<17)return"giorno";if((h>=17&&h<19)||(h>=6.3&&h<7.5))return"tramonto";return"notte"}
+function momento(){const h=oraDec();if(h>=7.5&&h<17)return"giorno";if((h>=17&&h<19)||(h>=6.3&&h<7.5))return"tramonto";return"notte"}
 function cieloCol(){const m=momento(),gr=MONDO.meteo==="pioggia"||MONDO.meteo==="neve"||MONDO.meteo==="nuvoloso";
   if(m==="notte")return["#0A1630","#1D3557"];if(m==="tramonto")return gr?["#8C8FA8","#C9B9B0"]:["#F08A5D","#FAD6A5"];return gr?["#8FA3B5","#CBD5DE"]:["#5DB7EE","#CDEBFB"]}
 function meteo(m,auto){const vecchio=MONDO.meteo;MONDO.meteo=m;MONDO.fineMeteo=m==="sereno"||m==="nuvoloso"?0:Date.now()+40000+Math.random()*50000;
@@ -591,6 +595,10 @@ function meteo(m,auto){const vecchio=MONDO.meteo;MONDO.meteo=m;MONDO.fineMeteo=m
   if(m==="pioggia")frase(P.posto==="giardino"?"Quiahuitl! Ombrello!":"Quiahuitl! Nehuatl in calli!",true);
   else if(m==="neve"){frase(P.posto==="giardino"?"Cecec! Brrr!":"Cecec... calli totonqui!",true)}
   else if(m==="sereno"&&(vecchio==="pioggia"||vecchio==="neve"))frase(momento()==="notte"?"Metztli! Ahuiyac!":"Tonatiuh! Ahuiyac!",true)}
+function chiediSole(){const m=momento(),d=new Date(),ora=d.getHours()+":"+String(d.getMinutes()).padStart(2,"0");
+  if(m==="giorno"){const prima=MONDO.meteo;meteo("sereno");if(prima==="sereno"||prima==="nuvoloso")frase("Tonatiuh! Ahuiyac!",true);return}
+  sveglia();B.oggetto="orologio";umore("triste",5);
+  frase(m==="notte"?"Ayyo! Sono le "+ora+", il tonatiuh è a nanna!":"Ayyo! Sono le "+ora+", il tonatiuh sta andando a nanna!",true)}
 function vaiIn(posto){if(P.posto===posto)return;MONDO.fade=1;setTimeout(()=>{P.posto=posto;B.ombrello=MONDO.meteo==="pioggia"&&posto==="giardino";B.x=posto==="casa"?W*.35:W*.5;B.tx=B.x;document.getElementById("t-posto").lastChild.textContent=posto==="casa"?"Vai in giardino":"Vai in casa";salva();
   if(!P.nanna&&!B.gioco){sveglia();frase(posto==="casa"?"Calli! Ahuiyac!":"Xochitl! Tonatiuh!",true)}},350)}
 function annaffia(){if(P.nanna)return;sveglia();if(P.posto!=="giardino")vaiIn("giardino");setTimeout(()=>{const fx=W*.84;B.annaffia={fase:"va",fx,inizio:0};B.tx=fx-26*k;umore("normale")},P.posto==="giardino"?0:500)}
