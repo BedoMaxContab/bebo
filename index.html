@@ -159,7 +159,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mondo"><div class="tasti" id="s-mondo"></div></div>
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 18 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 19 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -491,7 +491,7 @@ function robot(){
   c.save();c.translate(PX,G+B.y+gall*k);c.scale(k,k);c.translate(0,-L*(11.5+BH));
   const st=B.y<0&&!B.preso?Math.min(.1,Math.abs(B.vy)*.015):0;c.scale((1+.16*PO.sq-st*.5)/Math.sqrt(resp),(1-.16*PO.sq+st)*resp);
   c.rotate(inclina-L*1.45);c.translate(-35,-62);
-  const MO=B.mossa;B.schiena=false;const PIR=!!(MO&&MO.tipo==="piroetta"&&MO.yaw!==undefined),cyw=PIR?Math.cos(MO.yaw):1,syw=PIR?Math.sin(MO.yaw):0;
+  const MO=B.mossa;B.schiena=false;const PIR=!!(MO&&(MO.tipo==="piroetta"||MO.tipo==="voltati")&&MO.yaw!==undefined),cyw=PIR?Math.cos(MO.yaw):1,syw=PIR?Math.sin(MO.yaw):0;
   const bracc3D=lato=>{const xs=35+lato*10.5*cyw,xh=35+lato*15.5*cyw;braccino(xs,42,xh,53+Math.sin(t*.4+lato)*1.5,2.6)};
   const faccia=(dx,larga)=>{c.save();if(PIR){c.translate(35+dx*syw,0);c.scale(Math.max(.04,Math.abs(cyw))*(larga||1),1);c.translate(-35,0);if(cyw<0){c.beginPath();c.rect(0,0,0,0);c.clip()}}};
   if(MO){if(MO.ang){c.translate(0,MO.tipo==="rotola"?-5:-8);c.translate(35,45);c.rotate(MO.ang);c.translate(-35,-45)}
@@ -734,6 +734,7 @@ const MOSSE={
  rotola:{n:"Rotola",dur:2600,avvio(m){m.x0=B.x;m.x1=B.x<W/2?W*.82:W*.18;fumetto("Wiii!",1.4)},fine(){umore("felice",2);frase("Pataplotl! Ahuiyac!",true)}},
  capriola:{n:"Capriola",dur:1250,avvio(){B.vy=-8},fine(){fumetto("Ahuiyac!",1.4);B.parla=5}},
  vola:{n:"Vola",dur:8000,avvio(m){m.x0=B.x;frase("Ahuiyac! Wiii!",true)},fine(){B.vy=1;fumetto("Cualli!",1.5)}},
+ voltati:{n:"Guarda lontano",dur:6500,avvio(){fumetto(pick(["Hm? Cos'è laggiù?","Ehi… chi c'è là?","Hm? Ho sentito un rumore…"]),1.8);B.parla=6},fine(){fumetto(pick(["Niente… mi sembrava!","Boh! Cualli!","Hihi, niente!"]),1.6);B.parla=5}},
  corsa:{n:"Corsa",dur:3200,avvio(m){m.x0=B.x;fumetto(pick(["Wiii!","Caffetl! Wiii!"]),1.5)}}
 };
 function mossa(tipo){if(B.gioco||P.nanna||B.tel||B.annaffia||B.preso||B.smontato)return;fermaScena();sveglia();umore("normale");const m={tipo,inizio:Date.now(),dur:MOSSE[tipo].dur};B.mossa=m;MOSSE[tipo].avvio(m);statoEl.textContent=MOSSE[tipo].n}
@@ -743,10 +744,11 @@ function passoMossa(now){const m=B.mossa;if(!m)return;const q=(now-m.inizio)/m.d
   if(m.tipo==="rotola"){B.x=m.x0+(m.x1-m.x0)*ease(q);B.tx=B.x;m.ang=(B.x-m.x0)/(19*k);if(Math.random()<.3)B.coriandoli.push({x:B.x,y:G-2,vx:rnd(-1,1),vy:-rnd(.2,.8),c:"rgba(200,200,200,.7)"})}
   else if(m.tipo==="capriola"){m.ang=-Math.PI*2*Math.min(1,q*1.15)*(B.x<W/2?-1:1)}
   else if(m.tipo==="piroetta"){m.yaw=q*Math.PI*4;if(q>.1&&q<.9&&B.y===0&&Math.random()<.02)B.vy=-2}
+  else if(m.tipo==="voltati"){const sm=x=>x*x*(3-2*x);m.yaw=q<.28?Math.PI*sm(q/.28):q<.72?Math.PI+Math.sin((q-.28)*14)*.12:Math.PI*(1+sm((q-.72)/.28))}
   else if(m.tipo==="vola"){B.volo=true;const alt=Math.pow(Math.sin(Math.PI*Math.min(1,q*1.05)),.6);B.y=-alt*(G-70*k);B.x=Math.max(40,Math.min(W-40,m.x0+Math.sin(q*Math.PI*2)*W*.28));B.tx=B.x;m.ang=Math.sin(q*Math.PI*6)*.15*alt;B.vy=0}
   else if(m.tipo==="corsa"){const p=Math.floor(q*4);if(p!==m.p){m.p=p;B.tx=p%2?W*.15:W*.85}B.x+=(B.tx-B.x)*.08*F;if(Math.random()<.4)B.coriandoli.push({x:B.x,y:G-2,vx:(B.x<B.tx?-1:1)*rnd(.3,1.2),vy:-rnd(.1,.6),c:"rgba(190,180,160,.7)"});if(B.y===0&&Math.random()<.04)B.vy=-3}}
 function fermaScena(){B.mossa=null;B.volo=false;if(B.att){if(B.umore==="dorme"&&B.att.tipo==="libro")umore("normale");B.att=null;B.cibo=null}}
-let ultimeScene=[];
+let ultimeScene=[],prossVolta=Date.now()+20000+Math.random()*20000;
 function inventa(forza){if(B.gioco||P.nanna||B.tel||B.annaffia)return;
   const g=aperto(),me=MONDO.meteo,notte=momento()==="notte";
   const coerente=k2=>{if(P.posto==="mare"&&!["palla","aquilone","bolle","giocoliere","nascondino","caffe","dipinge","starnuto","ginnastica","chitarra"].includes(k2))return false;if(freddo())return["pupazzo","starnuto"].includes(k2);if(g&&(me==="pioggia"||me==="neve"))return["pozzanghere","pupazzo","starnuto"].includes(k2);if(g&&notte)return["telescopio","chitarra","pupazzo","starnuto","nascondino","bolle","caffe"].includes(k2);return true};
@@ -911,7 +913,7 @@ function passo(ts){
   else if(B.gioco||P.nanna||B.annaffia||B.att||B.mossa){if(P.nanna&&B.umore!=="dorme")umore("dorme")}
   else if(B.umore==="normale"&&now-B.ultimoTocco>120000){dormi()}
   // vita normale
-  else if(B.umore==="normale"&&now>B.prossima&&sbloccato){B.prossima=now+6000+Math.random()*10000;const r=Math.random();if(r<.3){inventa();}else if(r<.5){mossa(pick(["vola","rotola","piroetta","capriola","corsa"]))}else if(r<.62)B.tx=W*(.2+Math.random()*.6);else if(r<.65)B.vy=-4.5;else if(r<.85){fumetto(fraseCoerente());B.parla=12;dici(parole(B.testo))}else B.saluta=25}
+  else if(B.umore==="normale"&&now>B.prossima&&sbloccato){B.prossima=now+6000+Math.random()*10000;const r=Math.random(),hh=new Date().getHours();if(hh>=7&&hh<22&&now>prossVolta){prossVolta=now+60000+Math.random()*50000;mossa("voltati")}else if(r<.3){inventa();}else if(r<.5){mossa(pick(["vola","rotola","piroetta","capriola","corsa"]))}else if(r<.62)B.tx=W*(.2+Math.random()*.6);else if(r<.65)B.vy=-4.5;else if(r<.85){fumetto(fraseCoerente());B.parla=12;dici(parole(B.testo))}else B.saluta=25}
   // movimento
   if(B.umore!=="dorme"&&!B.mossa){B.x+=(B.tx-B.x)*.015*F}
   passoMossa(now);
