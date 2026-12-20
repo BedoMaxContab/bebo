@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 26 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 27 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -274,6 +274,7 @@ function sblocca(){
 }
 document.addEventListener("pointerdown",()=>{if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{})},true);
 function sveglia(){if(B.umore==="dorme"){umore("normale")}B.zeta=[];if(B.smontato)rimonta(true)}
+function apriUovo(){B.zeta=[];umore("normale");B.svegliando=1;fumetto("Mmm…",1.4);setTimeout(()=>{verso("sbadiglio");fumetto("Aaah…",1.4)},900);setTimeout(()=>{B.svegliando=null;umore("felice",3);B.saluta=30;frase("Niltze"+tu(.6)+"! Ero chiuso nel mio guscio!",true)},2200)}
 function dormi(){umore("dorme");fumetto("Yohualtl...",2.5);verso("sbadiglio")}
 // si apre gia' pronto, nello stato giusto per l'ora: di notte dorme, di giorno saluta (BEDO: niente "tocca per svegliare")
 // la voce si sblocca da sola al primo tocco in qualunque punto
@@ -283,7 +284,7 @@ cv.addEventListener("click",e=>{if(B.noClick){B.noClick=false;return}sblocca();B
   if(B.smontato&&!B.gioco){rimonta();P.allegria=lim(P.allegria+2);return}
   if(B.gioco){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const i=B.gioco.stelle.findIndex(s=>Math.hypot(s.x-x,s.y-y)<34);if(i>=0){const s=B.gioco.stelle.splice(i,1)[0];B.gioco.punti++;B.vy=-4;for(let j=0;j<10;j++)B.coriandoli.push({x:s.x,y:s.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,c:"#FFE066"});if(B.gioco.punti%3===0){fumetto("Ahuiyac!",1.2);B.parla=6}}return}
   if(B.svegliando)return;if(P.nanna){nanna(false);disegnaBarre();return}
-  P.allegria=lim(P.allegria+2);if(B.umore==="dorme"&&!B.tel){risveglio();return}if(B.tel){B.tel=false;B.telT=0;segnaTasti();sveglia();umore("normale");frase("Niltze!",true);return}rispostaTocco()});
+  P.allegria=lim(P.allegria+2);if(B.umore==="dorme"&&!B.tel){if(B.uovo&&!P.nanna){apriUovo();return}risveglio();return}if(B.tel){B.tel=false;B.telT=0;segnaTasti();sveglia();umore("normale");frase("Niltze!",true);return}rispostaTocco()});
 
 /* ---------- BeBo da accudire (come i vecchi animaletti elettronici) ---------- */
 const STAT=[["pancia","Pancia","#FF9800"],["energia","Energia","#3F6FD8"],["allegria","Allegria","#FF4FA3"],["pulizia","Pulizia","#00BCD4"],["fiori","Fiori","#43A047"]];
@@ -536,7 +537,9 @@ function rimonta(muto){if(!B.smontato)return;B.smontato=false;B.vy=-3.5;if(!muto
 function robot(){
   const e=emo(),t=B.t,dorme=B.umore==="dorme",triste=e==="triste",felice=e==="felice"||e==="festa",pensa=e==="pensa",stanco=P.energia<25&&!dorme;
   const PO=B.pose||(B.pose={lie:0,sm:0,sq:0});
-  const lieT=(dorme||B.restaGiu)&&!B.preso?1:0;PO.lie+=(lieT-PO.lie)*(B.lentoAlza?.012:.035)*F;
+  // a nanna (la notte) si corica sul fieno; quando si annoia o riposa si chiude a uovo, come EVE (BEDO)
+  const uoT=dorme&&!P.nanna&&!B.preso&&!B.att&&!B.restaGiu?1:0;PO.uo=(PO.uo||0)+(uoT-(PO.uo||0))*(uoT?.04:.07)*F;if(Math.abs(PO.uo-uoT)<.003)PO.uo=uoT;const U=PO.uo*PO.uo*(3-2*PO.uo);B.uovo=PO.uo>.5;
+  const lieT=((dorme&&!uoT)||B.restaGiu)&&!B.preso?1:0;PO.lie+=(lieT-PO.lie)*(B.lentoAlza?.012:.035)*F;
   const smT=B.smontato&&!dorme&&!B.preso?1:0;PO.sm+=(smT-PO.sm)*(smT?.05:.16)*F;if(Math.abs(PO.sm-smT)<.002)PO.sm=smT;
   PO.sq=Math.max(0,PO.sq-.07*F);
   const L=PO.lie,S=PO.sm;
@@ -552,7 +555,7 @@ function robot(){
   c.save();c.translate(PX,G);c.scale(k,k);const alto=-B.y/k;if(L<.5)ell(0,0,(13+L*14+S*10)*(1-Math.min(.5,alto/60)),2.6,"rgba(8,20,36,.5)");c.restore();
   c.save();c.translate(PX,G+B.y+gall*k);c.scale(k,k);c.translate(0,-L*(11.5+BH));
   const st=B.y<0&&!B.preso?Math.min(.1,Math.abs(B.vy)*.015):0;c.scale((1+.16*PO.sq-st*.5)/Math.sqrt(resp),(1-.16*PO.sq+st)*resp);
-  c.rotate(inclina-L*1.45);c.translate(-35,-62);
+  c.scale(1-.16*U,1-.3*U);c.rotate((inclina-L*1.45)*(1-U));c.translate(-35,-62);
   const MO=B.mossa;B.schiena=false;const PIR=!!(MO&&(MO.tipo==="piroetta"||MO.tipo==="voltati")&&MO.yaw!==undefined),YP=PIR?0:(L>.05||S>.05?0:(B.yp||0)),TRE=PIR||Math.abs(YP)>.01,cyw=PIR?Math.cos(MO.yaw):Math.cos(YP),syw=PIR?Math.sin(MO.yaw):Math.sin(YP);
   const bracc3D=lato=>{const xs=35+lato*10.5*cyw,xh=35+lato*15.5*cyw;braccino(xs,42,xh,53+Math.sin(t*.4+lato)*1.5,2.6)};
   const faccia=(dx,larga)=>{c.save();if(TRE){c.translate(35+dx*syw,0);c.scale(Math.max(.04,Math.abs(cyw))*(larga||1),1);c.translate(-35,0);if(cyw<0){c.beginPath();c.rect(0,0,0,0);c.clip()}}};
@@ -567,6 +570,7 @@ function robot(){
   if(MO&&(MO.tipo==="rotola"||MO.tipo==="capriola"))mano=[26,40];else if(MO&&MO.tipo==="vola")mano=[14,46+Math.sin(t*.5)*3];
   if(L>0){mano=[mano[0]+(30-mano[0])*L,mano[1]+(58-mano[1])*L]}
   if(S>0){sp1=[sp1[0]+(3-sp1[0])*S,sp1[1]+(60.5-sp1[1])*S];mano=[mano[0]+(13-mano[0])*S,mano[1]+(61-mano[1])*S]}
+  if(U>0)mano=[mano[0]+(27-mano[0])*U,mano[1]+(50-mano[1])*U];
   if(TRE&&!PIR)sp1=[35+(sp1[0]-35)*cyw+syw*3,sp1[1]];
   if(PIR){bracc3D(syw>0?1:-1)}else braccino(sp1[0],sp1[1],mano[0],mano[1],2.6);
   // corpo
@@ -592,8 +596,8 @@ function robot(){
   // testa (si stacca quando si smonta)
   c.save();c.translate(S*27,S*(25+h)-Math.sin(S*Math.PI)*12);c.translate(35,23.6-h);c.rotate(S*.75+(stanco&&!S?Math.sin(t*.05)*.06:0)+(1-L)*(1-S)*(B.hrot||0));c.translate(-35,-(23.6-h));
   c.translate(0,-h);
-  B.antv+=((-B.ant*.08-B.antv*.1)+(B.vy*.02))*F;B.ant+=B.antv*F;const ax=35+B.ant+(S*3),ayc=2.6+S*2.5;
-  linea(35,9.5,ax,3.5+S*2.5,1.4,"#6E8093");palla(ax,ayc,2.6,2.6,stanco||S?["#5D4037","#795548","#8D6E63","#A1887F"]:Math.sin(t*.25)>0?["#E65100","#FF9800","#FFB300","#FFE082"]:["#BF360C","#F57C00","#FFA000","#FFD54F"]);
+  B.antv+=((-B.ant*.08-B.antv*.1)+(B.vy*.02))*F;B.ant+=B.antv*F;const ax=35+(B.ant+(S*3))*(1-U),ayc=2.6+S*2.5+U*8;
+  linea(35,9.5,ax,3.5+S*2.5+U*6,1.4,"#6E8093");palla(ax,ayc,2.6,2.6,stanco||S?["#5D4037","#795548","#8D6E63","#A1887F"]:Math.sin(t*.25)>0?["#E65100","#FF9800","#FFB300","#FFE082"]:["#BF360C","#F57C00","#FFA000","#FFD54F"]);
   palla(35,23.6,17.6,14.4,MET);faccia(10.5);ell(35,25.4,13.8,8.9,"#121C27");ell(31.5,21,6.5,2,"#26364A");
   // dove guarda: il dito, se lo hai toccato da poco
   let g=Math.max(-2.5,Math.min(2.5,(B.tx-B.x)/k*.05)),gs=0;const SG=B.sg;if(SG&&Date.now()<SG.fino&&!B.att){g=SG.x;gs=SG.y}const GU=B.guarda;if(GU&&Date.now()<GU.fino){g=Math.max(-2.8,Math.min(2.8,(GU.x-B.x)/k*.07));gs=Math.max(-1.4,Math.min(1.4,(GU.y-(G+B.y-40*k))/k*.05))}
@@ -633,6 +637,7 @@ function robot(){
   if(MO&&(MO.tipo==="rotola"||MO.tipo==="capriola"))mano2=[44,40];else if(MO&&MO.tipo==="vola")mano2=[56,46-Math.sin(t*.5)*3];
   if(L>0){mano2=[mano2[0]+(44-mano2[0])*L,mano2[1]+(50-mano2[1])*L]}
   if(S>0){sp2=[sp2[0]+(9-sp2[0])*S,sp2[1]+(57.5-sp2[1])*S];mano2=[mano2[0]+(19-mano2[0])*S,mano2[1]+(58-mano2[1])*S]}
+  if(U>0)mano2=[mano2[0]+(43-mano2[0])*U,mano2[1]+(50-mano2[1])*U];
   if(TRE&&!PIR)sp2=[35+(sp2[0]-35)*cyw+syw*3,sp2[1]];
   if(PIR){bracc3D(syw>0?-1:1)}else braccino(sp2[0],sp2[1],mano2[0],mano2[1],2.6);
   const libero=!dorme&&!B.preso&&S<.3;
@@ -649,6 +654,14 @@ function robot(){
   if(B.oggetto==="busta"&&e==="avviso"&&libero)OGG.busta(12,35,-.15);
   if(B.oggetto==="telefono"&&e==="avviso"&&libero)OGG.telefono(13,34,-.15+Math.sin(t*2.2)*.08,"chiamata");
   if(B.tel&&!dorme&&libero)OGG.telefono(47,25-h,.35);
+  // uovo: guscio liscio, visiera a fessura con gli occhi chiusi e la lucina blu che respira
+  if(U>.01){c.save();c.translate(35,62);c.scale(1/(1-.16*U),1/(1-.3*U));c.globalAlpha=Math.min(1,U*1.25);
+    const rx=16.8,ry=20.5,by=0;c.beginPath();c.moveTo(0,by);c.bezierCurveTo(rx*1.08,by,rx*1.1,by-ry*1.3,rx*.72,by-ry*1.78);c.bezierCurveTo(rx*.42,by-ry*2.06,-rx*.42,by-ry*2.06,-rx*.72,by-ry*1.78);c.bezierCurveTo(-rx*1.1,by-ry*1.3,-rx*1.08,by,0,by);c.closePath();
+    const gr=c.createRadialGradient(-5,-ry*1.35,2,0,-ry*.9,ry*1.3);gr.addColorStop(0,"#FFFFFF");gr.addColorStop(.45,"#E4EAF1");gr.addColorStop(.8,"#B4C1CE");gr.addColorStop(1,"#7F91A4");c.fillStyle=gr;c.fill();
+    c.save();c.clip();ell(0,-ry*1.02,rx*1.2,.45,"rgba(85,103,122,.55)");ell(0,-ry*1.02+.6,rx*1.2,.3,"rgba(255,255,255,.6)");c.restore();
+    ell(0,-ry*1.48,rx*.5,ry*.16,"#121C27");ell(-1.5,-ry*1.53,rx*.3,ry*.045,"#26364A");
+    const re=.5+.5*Math.sin(t*.06);c.globalAlpha=Math.min(1,U*1.25)*(.45+.4*re);ell(-3.4,-ry*1.47,2,.4,LUCE);ell(3.4,-ry*1.47,2,.4,LUCE);
+    c.globalAlpha=Math.min(1,U*1.25);palla(0,-ry*.55,2.2,2.2,luce());ell(-5.5,-ry*1.62,3.2,1.6,"rgba(255,255,255,.85)");c.restore()}
   c.restore();
 }
 
@@ -965,7 +978,7 @@ function effetti(){
   // ZZZ
   B.zeta=B.zeta.filter(z=>(z.y-=.35*F,z.x+=.18*F,z.v+=F,z.v<180));
   c.font=`800 ${Math.round(5*k)}px Nunito,sans-serif`;
-  for(const z of B.zeta){c.globalAlpha=Math.max(0,1-z.v/180);c.fillStyle="#B9D5FF";c.fillText("Z",z.x+Math.sin(z.v*.08)*4,z.y)}c.globalAlpha=1;
+  for(const z of B.zeta){c.globalAlpha=Math.max(0,1-z.v/180);const zx=z.x+Math.sin(z.v*.08)*4,zs=Math.round((5+z.v/45)*k);c.font=`800 ${zs}px Nunito,sans-serif`;c.lineWidth=Math.max(2,k*.9);c.strokeStyle="#1E3A5F";c.strokeText("Z",zx,z.y);c.fillStyle="#DCEBFF";c.fillText("Z",zx,z.y)}c.globalAlpha=1;
   // lacrime
   B.lacrime=B.lacrime.filter(l=>(l.vy+=.08*F,l.y+=l.vy*F,l.y<G));
   for(const l of B.lacrime)ell(l.x,l.y,.9*k,1.3*k,"#7FD8FF");
@@ -984,7 +997,7 @@ function tick(n){
   if(B.parla>0)B.parla--;if(B.saluta>0)B.saluta--;
   if(B.blink>0){B.blink--;if(B.blink===0&&B.doppio){B.doppio=0;B.blink=-2}}else if(B.blink<0){B.blink++;if(B.blink===0)B.blink=2}else if(Math.random()<.03){B.blink=2;B.doppio=Math.random()<.2}
   if(B.umore==="normale"&&!B.att&&!B.mossa&&Math.random()<.025){B.sg={x:rnd(-2.6,2.6),y:rnd(-1.1,.8),fino:Date.now()+rnd(700,2200)};if(Math.random()<.5&&B.blink===0)B.blink=2}
-  if(B.umore==="dorme"&&n%10===0)B.zeta.push({x:B.x+12*k,y:G-55*k,v:0});
+  if(B.umore==="dorme"&&n%10===0)B.zeta.push({x:B.x+(B.uovo?9:12)*k,y:G-(B.uovo?40:55)*k,v:0});
   if(B.umore==="triste"&&n%4===0)B.lacrime.push({x:B.x+(Math.random()<.5?-5.2:5.2)*k,y:G-(62-27+B.hoff)*k,vy:0});
   if(B.saluta>0&&n%5===0)B.coriandoli.push({x:B.x-14*k,y:G-50*k,vx:-.3,vy:-.6,c:"#FF6FA8"});
   // telefono: BLA BLA per 8 s poi dorme, a giro di 30 s (come sul PC)
