@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 36 del 21/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 37 del 21/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -225,18 +225,20 @@ function verso(n){if(!voce||!sbloccato)return;suona([n])}
 /* ---------- stato di BeBo ---------- */
 const cv=document.getElementById("cv"),c=cv.getContext("2d"),palco=document.getElementById("palco"),fum=document.getElementById("fum"),statoEl=document.getElementById("stato");
 const B={x:0,tx:0,y:0,vy:0,t:0,blink:0,ant:0,antv:0,hoff:2,umore:"normale",fine:0,parla:0,testo:null,testoFine:0,tel:false,telT:0,ultimoTocco:Date.now(),prossima:Date.now()+4000,coriandoli:[],lacrime:[],zeta:[]};
-const PANCIA={freddo:["#81D4FA",1.1],normale:["#FF5722",.25],parla:["#2ECC71",.6],pensa:["#FFC107",.9],dorme:["#3F6FD8",.07],triste:["#1E3A8A",.05],telefono:["#8E7CC3",.12],felice:["#FF4FA3",.45],avviso:["#FF1744",1.4],stupito:["#00E5FF",.8],festa:[null,.35]};
-const NOMI={freddo:"Ha freddo",normale:"Normale",parla:"Parla",pensa:"Pensa",dorme:"Dorme",triste:"Triste",telefono:"Operatore al telefono",felice:"Contento",avviso:"Avviso",festa:"Festa"};
+const PANCIA={freddo:["#81D4FA",1.1],caldo:["#FF7043",.9],normale:["#FF5722",.25],parla:["#2ECC71",.6],pensa:["#FFC107",.9],dorme:["#3F6FD8",.07],triste:["#1E3A8A",.05],telefono:["#8E7CC3",.12],felice:["#FF4FA3",.45],avviso:["#FF1744",1.4],stupito:["#00E5FF",.8],festa:[null,.35]};
+const NOMI={freddo:"Ha freddo",caldo:"Ha caldo",normale:"Normale",parla:"Parla",pensa:"Pensa",dorme:"Dorme",triste:"Triste",telefono:"Operatore al telefono",felice:"Contento",avviso:"Avviso",festa:"Festa"};
 /* ---------- coerenza: freddo, frasi adatte all'ora e al tempo ---------- */
 function aperto(){return P.posto!=="casa"}
-function freddo(){return aperto()&&(MONDO.meteo==="neve"||MONDO.neve>.3)&&!P.coperto}
+function freddo(){return aperto()&&P.posto!=="mare"&&(MONDO.meteo==="neve"||MONDO.neve>.3)&&!P.coperto}
+/* caldo: al mare col sole di giorno, o in giardino d'estate a mezzogiorno col sole (BEDO: al mare deve avere caldo, sudare e voler tornare a casa) */
+function caldo(){if(!aperto()||MONDO.meteo!=="sereno"||momento()!=="giorno")return false;const h=oraDec();return P.posto==="mare"||(estate()&&h>=12&&h<17)}
 function fraseCoerente(){const m=momento(),me=MONDO.meteo;const ok=FRASI.filter(f=>{const l=f.toLowerCase();
   if(l.includes("tonatiuh")&&(m!=="giorno"||me!=="sereno"))return false;if(l.includes("metztli")&&m!=="notte")return false;if(l.includes("quiahuitl")&&me!=="pioggia")return false;
-  if(freddo()&&(l.includes("ahuiyac")||l.includes("mitotia")||l.includes("cualli-cualli")))return false;return true});
-  if(freddo())ok.push("Brrr... cecec!","Cecec... coprimi!","Cecec! Calli?");if(me==="pioggia")ok.push("Quiahuitl... atl, atl!");if(me==="neve"&&!freddo())ok.push("Cecec... ahuiyac!");if(m==="notte")ok.push("Metztli... yohualtl!");
+  if(freddo()&&(l.includes("ahuiyac")||l.includes("mitotia")||l.includes("cualli-cualli")))return false;if((caldo()||estate()||P.posto==="mare")&&(l.includes("tletl acceso")||l.includes("cecec")))return false;if(l.includes("ombrello")&&!aperto())return false;if(caldo()&&(l.includes("caffetl")||l.includes("mitotia")))return false;return true});
+  if(freddo())ok.push("Brrr... cecec!","Cecec... coprimi!","Cecec! Calli?");if(caldo())ok.push("Totonqui! Che caldo!","Uff, sudo… un gelato?");if(me==="pioggia")ok.push("Quiahuitl... atl, atl!");if(me==="neve"&&!freddo())ok.push("Cecec... ahuiyac!");if(m==="notte")ok.push("Metztli... yohualtl!");
   return pick(ok)}
 function adatta(t){if(!freddo())return t;return t.replace(/Ahuiyac!/g,"Brrr!").replace(/Cualli-cualli!/g,"Cualli... brrr!")}
-function emo(){if(B.tel)return B.umore==="dorme"?"dorme":"telefono";if(B.umore==="normale"&&freddo())return"freddo";if(B.tel)return B.umore==="dorme"?"dorme":"telefono";if(B.umore!=="normale")return B.umore;return B.parla>0?"parla":"normale"}
+function emo(){if(B.tel)return B.umore==="dorme"?"dorme":"telefono";if(B.umore==="normale"&&freddo())return"freddo";if(B.umore==="normale"&&caldo())return"caldo";if(B.tel)return B.umore==="dorme"?"dorme":"telefono";if(B.umore!=="normale")return B.umore;return B.parla>0?"parla":"normale"}
 function toni(col,acc){const r=parseInt(col.slice(1,3),16),g=parseInt(col.slice(3,5),16),b=parseInt(col.slice(5,7),16);const mix=(f,w)=>"rgb("+[r,g,b].map(v=>Math.round(w?v+(255-v)*f:v*(1-f))).join(",")+")";const k=.55*(1-acc);return[mix(Math.min(.85,.45+k),0),mix(k,0),mix(Math.max(0,.35-k),1),mix(Math.max(0,.75-k),1)]}
 function luce(){const e=emo();let[col,vel]=PANCIA[e]||PANCIA.normale;if(!col)col=["#FF1744","#FFC107","#2ECC71","#00B0FF","#D500F9"][Math.floor(B.t/7)%5];const acc=e==="avviso"?(Math.floor(B.t/3)%2?.15:1):.55+.45*Math.sin(B.t*vel);return toni(col,Math.max(0,Math.min(1,acc)))}
 
@@ -261,7 +263,7 @@ const AZ=[
  {id:"giardino",n:"In giardino",c:"#43A047",f(){vaiIn("giardino")}},
  {id:"mare",n:"Al mare",c:"#29B6F6",f(){vaiIn("mare")}},
  {id:"pioggia",n:"Fai piovere",c:"#5C8DB8",f(){meteo("pioggia")}},
- {id:"neve",n:"Fai nevicare",c:"#B0C4DE",f(){meteo("neve")}},
+ {id:"neve",n:"Fai nevicare",c:"#B0C4DE",f(){if(P.posto==="mare"){sveglia();frase("Cecec al mare? Andiamo in giardino a vedere la neve!",true);vaiIn("giardino");setTimeout(()=>meteo("neve"),1300);return}meteo("neve")}},
  {id:"sole",n:"Torna il sole",c:"#FFC107",f(){chiediSole()}},
  {id:"vola",n:"Vola",c:"#29B6F6",f(){mossa("vola")}},
  {id:"rotola",n:"Rotola",c:"#8D6E63",f(){mossa("rotola")}},
@@ -341,6 +343,7 @@ function rispostaTocco(){const now=Date.now();tocchi=tocchi.filter(x=>now-x<6000
   if(n===2){B.vy=-5;umore("felice",2.5);fumetto("Ihih! Solletico!",2.2);verso("risatina");return}
   B.vy=-4;
   if(freddo()){frase("Brrr... cecec! Coprimi!",true);return}
+  if(caldo()){B.caldoVolte=(B.caldoVolte||0)+1;frase(pick(["Totonqui! Che caldo… sudo tutto!","Uff, mi sciolgo! Torniamo a calli al fresco?","Totonqui… un gelato e poi a casa?","Che caldo! Andiamo all'ombra, in calli?"]),true);return}
   const m=STAT.map(([k2])=>[k2,P[k2]]).sort((a,b)=>a[1]-b[1])[0];
   if(m[1]<35){const F={pancia:"Tlacualli? Ho un po' di fame...",energia:"Cochi... sono stanco.",allegria:"Mitotia? Giochi con me?",pulizia:"Atl? Mi fai il bagno?",fiori:"Xochitl... i fiori hanno sete!"};umore("normale");frase(F[m[0]],true);return}
   if(B.ultimoCibo&&now-B.ultimoCibo<60000){umore("felice",2.5);frase("Tlazohcamati per il tlacualli!",true);return}
@@ -388,7 +391,12 @@ setInterval(()=>{decadi(1/3600);if(P.energia<=6&&!P.nanna&&!B.gioco)nanna(true);
 setInterval(()=>{const now=Date.now();
   if(!B.smontato&&!B.chiuso&&P.energia<25&&!P.nanna&&!B.gioco&&!B.att&&!B.tel&&!B.preso&&B.umore==="normale"&&now>(B.prossSmonta||0)){B.smontato=true;B.prossSmonta=now+45000;B.fineSmonta=now+6500;fumetto(pick(["Cochi... ayyo...","Ayyo... pataplotl...","Uff... cochi..."]),2.5);verso("sbadiglio")}
   if(B.smontato&&now>B.fineSmonta&&P.energia>=10&&!B.preso)rimonta()},1000);
-setInterval(()=>{if(P.posto==="mare"&&P.coperto){P.coperto=false;etichettaCopri()}},2000);
+setInterval(()=>{if((P.posto==="mare"||caldo())&&P.coperto){P.coperto=false;etichettaCopri()}},2000);
+// col caldo si lamenta, suda e alla terza volta torna a casa al fresco
+setInterval(()=>{const now=Date.now();if(!caldo()){B.caldoVolte=0;return}if(B.att||B.mossa||B.gioco||P.nanna||B.tel||B.chiuso||B.umore!=="normale"||now<(B.prossCaldo||0))return;
+  B.prossCaldo=now+22000+Math.random()*10000;B.caldoVolte=(B.caldoVolte||0)+1;
+  if(B.caldoVolte>=3){B.caldoVolte=0;frase(P.posto==="mare"?"Basta tonatiuh! Vado a calli al fresco!":"Troppo caldo! Vado dentro al fresco!",true);setTimeout(()=>{if(caldo()&&!B.att&&!B.gioco&&!P.nanna)vaiIn("casa")},2600)}
+  else frase(pick(["Totonqui… che caldo!","Uff, sudo tutto!","Mi sciolgo come un gelato…","Totonqui! Un po' d'ombra?"]),true)},2000);
 setInterval(()=>{const now=Date.now();if(freddo()&&!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&B.umore==="normale"&&now>(B.prossFreddo||0)){B.prossFreddo=now+22000;frase(pick(["Brrr... cecec! Coprimi!","Cecec... calli?","Etciù! Cecec!"]),true)}},1000);
 setInterval(salva,5000);
 (function avvio(){const h=new Date().getHours();if(h>=22||h<7){P.nanna=true;P.nannaUovo=false;P.posto="casa";umore("dorme")}else{P.nanna=false;P.posto=estate()?"mare":(P.posto==="mare"?"giardino":P.posto)}etichettaNanna();salva()})();
@@ -660,7 +668,7 @@ function robot(){
   if(TRE&&!PIR)g=Math.max(-2.8,Math.min(2.8,g+syw*3));if(Math.abs(B.lean||0)>.03)gs=Math.max(gs,Math.abs(B.lean)*7);const chiusi=dorme||B.blink>0;
   // BeBo store: niente bocca, due occhi grandi che dicono tutto (palpebre, pupille, riflessi)
   {const INK="#2B3A4A",PELLE="#E3E9EF",EX=[28.9,41.1],EY=24.2,RX=5.0,RY=5.7;
-   const em=dorme?"dorme":S>.4?"giro":B.preso?"paura":e==="festa"?"festa":(e==="felice"&&B.saluta<=0&&Math.floor(t/40)%2)?"cuori":felice?"felice":triste?"triste":e==="avviso"?"stupito":pensa?"pensa":e==="freddo"?"freddo":stanco?"stanco":chiusi?"blink":B.parla>0?"parla":"normale";
+   const em=dorme?"dorme":S>.4?"giro":B.preso?"paura":e==="festa"?"festa":(e==="felice"&&B.saluta<=0&&Math.floor(t/40)%2)?"cuori":felice?"felice":triste?"triste":e==="avviso"?"stupito":pensa?"pensa":e==="freddo"?"freddo":e==="caldo"?"caldo":stanco?"stanco":chiusi?"blink":B.parla>0?"parla":"normale";
    const parlaSq=(em==="parla"||((em==="felice"||em==="normale")&&B.parla>0))?1-.13*Math.abs(Math.sin(t*.55)):1;
    EX.forEach((ex,i)=>{const sx=i?1:-1;let ry=RY*parlaSq,rx=RX,cy=EY+(RY-ry);
      // contorno e bianco dell'occhio
@@ -691,6 +699,7 @@ function robot(){
        c.beginPath();c.moveTo(ex+rx+1,cy+ry-h);c.quadraticCurveTo(ex,cy+ry-h-2.2,ex-rx-1,cy+ry-h);c.lineWidth=.6;c.strokeStyle=INK;c.stroke()};
      if(em==="triste")lidSu(3.4,2.6);
      else if(em==="stanco")lidSu(5.2+Math.sin(t*.05)*.8,0);
+     else if(em==="caldo")lidSu(3.6+Math.sin(t*.08)*.5,-.8);
      else if(em==="pensa")lidSu(i?2.6:1.2,i?1.2:0);
      else if(em==="freddo"){lidSu(3,0);lidGiu(2.4)}
      else if(em==="festa"||em==="cuori")lidGiu(2.8);
@@ -859,7 +868,7 @@ const ATT={
   avvio(a){a.v={x:W*rnd(.35,.6),sp:[],p:0};B.tx=a.v.x;frase("Atl! Ahuiyac!")},
   mondo(a){const v=a.v;ell(v.x,G+3,22*k/3.2,5*k/3.2,"rgba(90,140,190,.75)");if(Math.abs(B.x-v.x)<10&&B.y===0&&B.t>v.p){v.p=B.t+8;B.vy=-5;for(let i=0;i<14;i++)v.sp.push({x:v.x,y:G,vx:rnd(-3,3),vy:-rnd(2,5)})}
    v.sp=v.sp.filter(s=>(s.vy+=.25*F,s.x+=s.vx*F,s.y+=s.vy*F,s.y<G+4));for(const s of v.sp)ell(s.x,s.y,2,2,"rgba(160,210,255,.9)")}},
- caldaia:{n:"Ripara la caldaia",dove:"*",dur:10000,
+ caldaia:{n:"Ripara la caldaia",dove:"*",ok:()=>P.posto!=="mare",dur:10000,
   avvio(a){a.v={x:B.x<W/2?B.x+30*k:B.x-30*k,ok:Math.random()<.8};frase(pick(["Tletl? Pistolotl!","Tecnicotl BeBo! Pistolotl!"]))},
   mani:(a,q,t,h)=>a.v.x>B.x?[null,[56,44+Math.sin(t*1.3)*3]]:[[14,44+Math.sin(t*1.3)*3],null],
   mano(a,q,t,h){OGG.chiave(a.v.x>B.x?56:14,44+Math.sin(B.t*1.3)*3,(a.v.x>B.x?-.3:3.4)+Math.sin(B.t*1.3)*.5)},
@@ -945,6 +954,7 @@ function andatura(){const e=emo();
   if(P.energia<25)return{n:"stanco",v:.42,a:.45,bf:.22,ba:.7,lean:.5,dondola:.05};
   if(e==="triste")return{n:"triste",v:.58,a:.6,bf:.3,ba:.9,lean:.6,dondola:.025};
   if(e==="felice"||e==="festa")return{n:"felice",v:1.2,a:1.3,bf:.7,ba:1.2,lean:1,dondola:0,salta:1};
+  if(e==="caldo")return{n:"caldo",v:.55,a:.6,bf:.28,ba:.8,lean:.5,dondola:.04};
   if(e==="freddo")return{n:"freddo",v:.8,a:1.1,bf:1.1,ba:.9,lean:.8,dondola:0};
   return{n:"normale",v:1,a:1,bf:.55,ba:1.8,lean:1,dondola:0}}
 function passoPosa(){const lp=latoPosa(),att=!!(B.att||B.annaffia)&&!B.mossa;B.lean=(B.lean||0)+((att?lp*.16:0)-(B.lean||0))*Math.min(1,.05*F);const tg=lp*.62;B.yp=(B.yp||0)+(tg-(B.yp||0))*Math.min(1,.07*F)}
@@ -978,7 +988,7 @@ function chiediSole(){const m=momento(),d=new Date(),ora=d.getHours()+":"+String
   frase(m==="notte"?"Ayyo! Sono le "+ora+", il tonatiuh è a nanna!":"Ayyo! Sono le "+ora+", il tonatiuh sta andando a nanna!",true)}
 function estate(){const m=new Date().getMonth();return m>=5&&m<=8}
 function postiPossibili(){return momento()==="giorno"&&estate()&&MONDO.meteo==="sereno"?["mare","giardino","casa"]:["giardino","casa"]}
-function vaiIn(posto){if(P.posto===posto)return;MONDO.fade=1;setTimeout(()=>{P.posto=posto;if(posto==="mare"&&P.coperto){P.coperto=false;etichettaCopri();setTimeout(()=>frase("Totonqui! Al mare via sciarpa e berretto!",true),900)}B.ombrello=MONDO.meteo==="pioggia"&&posto!=="casa";B.x=posto==="casa"?W*.35:W*.5;B.tx=B.x;salva();
+function vaiIn(posto){if(P.posto===posto)return;MONDO.fade=1;setTimeout(()=>{P.posto=posto;if(posto==="mare"){MONDO.neve=0;if(MONDO.meteo==="neve")meteo("nuvoloso",1)}if(posto==="mare"&&P.coperto){P.coperto=false;etichettaCopri();setTimeout(()=>frase("Totonqui! Al mare via sciarpa e berretto!",true),900)}B.ombrello=MONDO.meteo==="pioggia"&&posto!=="casa";B.x=posto==="casa"?W*.35:W*.5;B.tx=B.x;salva();
   if(!P.nanna&&!B.gioco){sveglia();frase(posto==="casa"?"Calli! Ahuiyac!":posto==="mare"?(new Date().getMonth()>=5&&new Date().getMonth()<=8?"Atl! Che bello il mare!":"Cecec... il mare d'inverno!"):"Xochitl! Tonatiuh!",true)}},350)}
 function annaffia(){if(P.nanna)return;sveglia();if(P.posto==="mare"){umore("normale");frase("Xochitl? Al mare ci sono solo conchiglie!",true);return}if(MONDO.meteo==="pioggia"){umore("normale");frase("Quiahuitl! Ci pensa la pioggia ai fiori!",true);return}if(MONDO.meteo==="neve"){umore("normale");frase("Cecec! I fiori dormono sotto la neve.",true);return}if(P.posto!=="giardino")vaiIn("giardino");setTimeout(()=>{const fx=W*.84;B.annaffia={fase:"va",fx,inizio:0};B.tx=fx-26*k;umore("normale")},P.posto==="giardino"?0:500)}
 function fiore(x,base,alt,col,giu){const s=k*.9;c.strokeStyle="#2E7D32";c.lineWidth=Math.max(2,1.2*s);c.beginPath();c.moveTo(x,base);const tx=x+giu*8*s,ty=base-alt;c.quadraticCurveTo(x,base-alt*.6,tx,ty);c.stroke();
@@ -1057,7 +1067,7 @@ function sfondo(){
 setInterval(()=>{const now=Date.now();
   if(MONDO.meteo==="pioggia"&&P.posto)P.fiori=lim((P.fiori??70)+.8);
   if(MONDO.fineMeteo&&now>MONDO.fineMeteo){if(MONDO.meteo==="pioggia")MONDO.finePioggia=now;meteo("sereno",1)}
-  else if(!MONDO.fineMeteo&&now>MONDO.prossMeteo){MONDO.prossMeteo=now+120000+Math.random()*180000;const r=Math.random();const mese=new Date().getMonth();meteo(r<.4?"sereno":r<.62?"nuvoloso":(r<.85||(mese>3&&mese<10))?"pioggia":"neve",1)}
+  else if(!MONDO.fineMeteo&&now>MONDO.prossMeteo){MONDO.prossMeteo=now+120000+Math.random()*180000;const r=Math.random();const mese=new Date().getMonth();meteo(r<.4?"sereno":r<.62?"nuvoloso":(r<.85||(mese>2&&mese<11)||P.posto==="mare")?"pioggia":"neve",1)}
   if(now>MONDO.prossPosto&&!B.gioco&&!P.nanna&&!B.tel&&!B.annaffia&&B.umore==="normale"){MONDO.prossPosto=now+240000+Math.random()*240000;vaiIn(pick(postiPossibili().filter(x=>x!==P.posto)))}
   // annaffiare
   const a=B.annaffia;if(a){if(a.fase==="va"&&Math.abs(B.x-B.tx)<8){a.fase="versa";a.inizio=now;fumetto("Atl, atl...",2.5);B.parla=6}else if(a.fase==="versa"&&now-a.inizio>3200){B.annaffia=null;P.fiori=100;P.allegria=lim(P.allegria+5);umore("felice",3);frase("Xochitl! Ahuiyac!",true);disegnaBarre();salva()}}
@@ -1093,7 +1103,8 @@ function posFumetto(){if(!fum.classList.contains("su"))return;const r=fum.getBou
 // Il tempo va come sul PC: un "passo" di BeBo = 70 millesimi di secondo, qualunque sia lo schermo (60 o 120 Hz).
 let t0=null,tPrec=null,nPasso=0,F=1;
 function tick(n){
-  if(n%18===0&&aperto()&&(MONDO.meteo==="neve"||MONDO.neve>.3)&&B.umore!=="dorme"&&!B.volo)(B.fiati||(B.fiati=[])).push({x:B.x+5*k,y:G+B.y-(32+B.hoff)*k,v:0});
+  if(n%9===0&&caldo()&&B.umore!=="dorme"&&!B.uovo&&!B.volo)B.lacrime.push({x:B.x+(Math.random()<.5?-15:15)*k*(.7+Math.random()*.3),y:G+B.y-(48+B.hoff)*k,vy:0,sudore:1});
+  if(n%18===0&&aperto()&&P.posto!=="mare"&&(MONDO.meteo==="neve"||MONDO.neve>.3)&&B.umore!=="dorme"&&!B.volo)(B.fiati||(B.fiati=[])).push({x:B.x+5*k,y:G+B.y-(32+B.hoff)*k,v:0});
   if(B.parla>0)B.parla--;if(B.saluta>0)B.saluta--;
   if(B.blink>0){B.blink--;if(B.blink===0&&B.doppio){B.doppio=0;B.blink=-2}}else if(B.blink<0){B.blink++;if(B.blink===0)B.blink=2}else if(Math.random()<.03){B.blink=2;B.doppio=Math.random()<.2}
   if(B.umore==="normale"&&!B.att&&!B.mossa&&Math.random()<.025){B.sg={x:rnd(-2.6,2.6),y:rnd(-1.1,.8),fino:Date.now()+rnd(700,2200)};if(Math.random()<.5&&B.blink===0)B.blink=2}
