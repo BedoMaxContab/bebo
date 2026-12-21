@@ -67,6 +67,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .barra.basso b{color:#E53935}
 #cibi{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#cibi[hidden]{display:none}
 #cibi button{min-height:44px;border-radius:22px;border:2px solid #FF9800;background:var(--card);color:var(--ink);padding:6px 16px;font:800 15px Nunito,sans-serif;cursor:pointer}
+.modi{display:flex;gap:6px}.modi button{flex:1;font:800 14px Nunito,sans-serif;padding:10px 4px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}.modi button[aria-pressed=true]{background:#FF5722;border-color:#FF5722;color:#fff}.modonota{font-size:13px;opacity:.75;margin:6px 0 0}
 .nomebox{display:flex;gap:8px}.nomebox input{flex:1;min-width:0;font:600 16px Nunito,sans-serif;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}.nomebox button{font:800 15px Nunito,sans-serif;padding:0 16px;border-radius:12px;border:0;background:#FF5722;color:#fff;cursor:pointer}
 #eta{font-size:14px;opacity:.75;margin:10px 0 0}
 #chi{margin-left:auto;background:#FF5722;color:#fff;border:0;border-radius:22px;padding:0 16px;height:44px;font:800 15px Nunito,sans-serif;cursor:pointer}
@@ -76,6 +77,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #storia[hidden]{display:none}
 #domanda{position:fixed;left:0;right:0;bottom:0;z-index:21;display:flex;justify-content:center}
 #domanda[hidden]{display:none}
+#proposta{position:absolute;z-index:4;display:flex;gap:6px;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+#proposta.su{opacity:1;transform:none;pointer-events:auto}
+#proposta button{font:800 15px Nunito,sans-serif;padding:8px 14px;border-radius:999px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#proposta button.si{background:#FFC107}
 #quiz{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);z-index:21;display:flex;justify-content:center;padding:0 8px}#quiz[hidden]{display:none}
 #quiz>div{background:var(--card);color:var(--ink);width:min(720px,100%);border-radius:20px;padding:10px 14px 14px;box-shadow:0 -10px 30px rgba(0,0,0,.35);text-align:center}
 #quiz .qt{display:flex;justify-content:space-between;align-items:center;font:800 15px Nunito,sans-serif;opacity:.85}
@@ -177,6 +182,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <div id="palco">
   <canvas id="cv"></canvas>
   <div id="fum"></div>
+  <div id="proposta"><button class="si" type="button" id="p-si">Sì!</button><button type="button" id="p-no">Dopo</button></div>
   <div id="stato">Normale</div>
   <div id="anelli"></div>
 </div>
@@ -187,8 +193,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mondo"><div class="tasti" id="s-mondo"></div></div>
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
+    <h3>Quanto parla BeBo?</h3><div class="modi" id="modi"><button data-m="tranquillo">Tranquillo</button><button data-m="normale">Normale</button><button data-m="chiacchierone">Chiacchierone</button></div><p class="modonota" id="modonota"></p>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 37 del 21/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 38 del 21/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -219,7 +226,12 @@ let ctx=null;const buf={},inCarico={};window.__bebo={get ctx(){return ctx},buf,g
 function avvisoAudio(m){statoEl.textContent="Voce: "+m;setTimeout(()=>{statoEl.textContent=NOMI[B.umore]||""},4000)}
 function carica(p){const n=p.replace(/ /g,"-");if(buf[n])return Promise.resolve(buf[n]);return inCarico[n]||(inCarico[n]=fetch("voce-"+n+".mp3").then(r=>{if(!r.ok)throw new Error("file "+n+" "+r.status);return r.arrayBuffer()}).then(ab=>new Promise((ok,ko)=>ctx.decodeAudioData(ab,ok,ko))).then(b=>(buf[n]=b)).catch(e=>{delete inCarico[n];throw e}))}
 async function suona(lista){if(!ctx)return;try{if(ctx.state!=="running")await ctx.resume()}catch(e){}let t=ctx.currentTime+.03;for(const p of lista){try{const b=await carica(p);t=Math.max(t,ctx.currentTime+.02);const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(t);t+=b.duration+.22}catch(e){avvisoAudio("non riesco a suonare ("+(e.message||e)+")");break}}}
-function dici(lista,forza){if(!voce||!sbloccato||!lista.length)return;if(!forza&&Date.now()-ultimo<6000)return;ultimo=Date.now();suona(lista.slice(0,2))}
+/* BEDO: interattivo ma non fastidioso. La voce parte sempre se l'hai appena toccato; da solo parla a voce solo se lo stai usando,
+   mai di notte (21:30-8) e mai in modalita' tranquilla. Altrimenti solo il fumetto. */
+function modo(){return P.modo||"normale"}
+function fattore(){return modo()==="tranquillo"?2.6:modo()==="chiacchierone"?1:1.5}
+function voceSpontaneaOk(){const h=new Date().getHours()+new Date().getMinutes()/60,dalTocco=Date.now()-B.ultimoTocco;if(dalTocco<8000)return true;if(modo()==="tranquillo")return false;if(h>=21.5||h<8)return false;return dalTocco<(modo()==="chiacchierone"?180000:60000)}
+function dici(lista,forza){if(!voce||!sbloccato||!lista.length)return;if(!voceSpontaneaOk())return;if(!forza&&Date.now()-ultimo<6000)return;ultimo=Date.now();suona(lista.slice(0,2))}
 function verso(n){if(!voce||!sbloccato)return;suona([n])}
 
 /* ---------- stato di BeBo ---------- */
@@ -297,12 +309,36 @@ function dormi(){umore("dorme");fumetto("Yohualtl...",2.5);verso("sbadiglio")}
 // si apre gia' pronto, nello stato giusto per l'ora: di notte dorme, di giorno saluta (BEDO: niente "tocca per svegliare")
 // la voce si sblocca da sola al primo tocco in qualunque punto
 for(const ev of ["pointerdown","touchend","click"])document.addEventListener(ev,()=>sblocca(),{capture:true,passive:true});
-setTimeout(()=>{B.ultimoTocco=Date.now();if(P.nanna||B.umore==="dorme"){umore("dorme");return}umore("felice",3);B.saluta=30;fumetto("Niltze"+tu()+"! "+salutoGiusto()+" Quen tinemi?",3.5);B.parla=12},700);
+setTimeout(()=>{B.ultimoTocco=Date.now();if(P.nanna||B.umore==="dorme"){umore("dorme");return}umore("felice",3);B.saluta=30;if(ASSENZA>3*36e5){const m=STAT.map(([k2])=>[k2,P[k2]]).sort((a,b)=>a[1]-b[1])[0];fumetto("Niltze"+tu()+"! Sei tornato, mi sei mancato!"+(m[1]<35?{pancia:" Ho tanta fame…",energia:" Sono stanco…",allegria:" Mi sono annoiato…",pulizia:" Sono tutto sporco…",fiori:" I fiori hanno sete!"}[m[0]]:""),4.5)}else fumetto("Niltze"+tu()+"! "+salutoGiusto()+" Quen tinemi?",3.5);B.parla=12},700);
 cv.addEventListener("click",e=>{if(B.noClick){B.noClick=false;return}sblocca();B.ultimoTocco=Date.now();
   if(B.smontato&&!B.gioco){rimonta();P.allegria=lim(P.allegria+2);return}
   if(B.gioco){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const i=B.gioco.stelle.findIndex(s=>Math.hypot(s.x-x,s.y-y)<34);if(i>=0){const s=B.gioco.stelle.splice(i,1)[0];B.gioco.punti++;B.vy=-4;for(let j=0;j<10;j++)B.coriandoli.push({x:s.x,y:s.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,c:"#FFE066"});if(B.gioco.punti%3===0){fumetto("Ahuiyac!",1.2);B.parla=6}}return}
   if(B.svegliando)return;if(P.nanna){nanna(false);disegnaBarre();return}
-  P.allegria=lim(P.allegria+2);if(B.umore==="dorme"&&!B.tel){if(!P.nanna){apriUovo();return}risveglio();return}if(B.tel){B.tel=false;B.telT=0;segnaTasti();sveglia();umore("normale");frase("Niltze!",true);return}if(B.chiuso){B.inciampo=Date.now();ultimoBisogno=0;bisogni();return}rispostaTocco()});
+  P.allegria=lim(P.allegria+2);if(B.umore==="dorme"&&!B.tel){if(!P.nanna){apriUovo();return}risveglio();return}if(B.tel){B.tel=false;B.telT=0;segnaTasti();sveglia();umore("normale");frase("Niltze!",true);return}if(B.chiuso){B.inciampo=Date.now();ultimoBisogno=0;bisogni();return}
+  {const r=cv.getBoundingClientRect(),lx=(e.clientX-r.left-B.x)/k,ly=(e.clientY-r.top-(G+B.y))/k;
+   if(Math.abs(lx)<8&&ly<-52&&ly>-70){B.vol=(B.vol||0)+Math.PI*6;B.antv+=(Math.random()<.5?-1:1)*3;umore("felice",2);fumetto(pick(["Wiii! Il mio volantino!","Ihih! Gira gira!","Tlein? Non aprirmi il volantino!"]),2.2);B.parla=6;verso("risatina");return}
+   if(Math.abs(lx)<18&&ly<-24&&ly>=-52&&!B.preso){carezza();return}}
+  rispostaTocco()});
+let ultimaCarezza=0;
+/* BeBo ogni tanto propone qualcosa, solo se lo stai usando; "Dopo" lo fa aspettare a lungo */
+const propEl=document.getElementById("proposta");let PROP=null,prossProposta=Date.now()+90000;
+function proposte(){const o=[];if(P.energia>30)o.push(["Giochiamo a prendere le stelle?",()=>gioca()]);o.push(["Facciamo il gioco delle parole?",()=>apriQuiz()]);
+  if(P.allegria<75)o.push(["Mi fai una coccola?",()=>{coccole();disegnaBarre()}]);if(P.pancia<55)o.push(["Ho un po' di fame… mi dai qualcosa?",()=>{apri("cura");cibi.hidden=false}]);
+  if(P.pulizia<50)o.push(["Mi fai il bagno?",()=>{lava();disegnaBarre()}]);if(estate()&&momento()==="giorno"&&MONDO.meteo==="sereno"&&P.posto!=="mare")o.push(["Andiamo al mare?",()=>vaiIn("mare")]);
+  if(caldo()&&P.posto!=="casa")o.push(["Torniamo a casa al fresco?",()=>vaiIn("casa")]);o.push(["Vuoi vedermi fare una piroetta?",()=>mossa("piroetta")]);o.push(["Mi fai una domanda?",()=>apriDomanda()]);return o}
+function proponi(){const o=pick(proposte());PROP=o;umore("normale");fumetto(o[0],12);B.parla=8;dici(parole(o[0]).length?parole(o[0]):["tlein"],false);propEl.classList.add("su");PROP.fino=Date.now()+12000}
+function chiudiProposta(attesa){propEl.classList.remove("su");PROP=null;prossProposta=Date.now()+attesa;fum.classList.remove("su");B.testo=null}
+document.getElementById("p-si").addEventListener("click",()=>{if(!PROP)return;const f=PROP[1];chiudiProposta((300000+Math.random()*180000)*fattore());B.ultimoTocco=Date.now();sblocca();umore("felice",2);f()});
+document.getElementById("p-no").addEventListener("click",()=>{chiudiProposta(600000*fattore());B.ultimoTocco=Date.now();fumetto(pick(["Va bene, dopo!","Cualli, aspetto!","Ok! Ci penso io."]),2);B.parla=4});
+setInterval(()=>{const now=Date.now();
+  if(PROP){const r=fum.getBoundingClientRect(),pr=palco.getBoundingClientRect();propEl.style.left=Math.max(8,r.left-pr.left+r.width/2-80)+"px";propEl.style.top=(r.bottom-pr.top+22)+"px";
+    if(now>PROP.fino||B.att||B.gioco||P.nanna||B.uovo)chiudiProposta(480000*fattore());return}
+  const attivo=now-B.ultimoTocco<90000,libero=!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&!B.tel&&!B.chiuso&&!B.svegliando&&B.umore==="normale"&&pannello.hidden&&storia.hidden&&domEl.hidden&&quizEl.hidden&&!B.testo;
+  if(attivo&&libero&&now>prossProposta&&modo()!=="tranquillo")proponi()},250);
+function carezza(){const now=Date.now();P.allegria=lim(P.allegria+3);umore("felice",2.5);B.vy=0;
+  if(now-ultimaCarezza<5000){fumetto(pick(["Mmm… ancora!","Che bello… mmm","Ihih, mi piace!"]),2);B.parla=5}
+  else{const t=caldo()?"Mmm… almeno una carezza fresca!":freddo()?"Mmm… una carezza calda!":pick(["Mmm… tlazohcamati!","Che bella carezza!","Mmm… cualli-cualli"+tu(.4)+"!"]);frase(t,true)}
+  ultimaCarezza=now;for(let i=0;i<3;i++)B.coriandoli.push({x:B.x+(Math.random()-.5)*20*k/3,y:G-60*k,vx:(Math.random()-.5)*.6,vy:-.6-Math.random()*.5,c:"#FF6FA8",cuore:1})}
 
 /* ---------- BeBo da accudire (come i vecchi animaletti elettronici) ---------- */
 const STAT=[["pancia","Pancia","#FF9800"],["energia","Energia","#3F6FD8"],["allegria","Allegria","#FF4FA3"],["pulizia","Pulizia","#00BCD4"],["fiori","Fiori","#43A047"]];
@@ -310,7 +346,7 @@ let P={pancia:75,energia:80,allegria:75,pulizia:85,ts:Date.now(),nato:Date.now()
 try{const x=JSON.parse(localStorage.getItem("bebo-cura-v1")||"null");if(x&&typeof x.pancia==="number")P=Object.assign(P,x)}catch(e){}
 const lim=v=>Math.max(4,Math.min(100,v));
 function decadi(ore){P.pancia=lim(P.pancia-9*ore);P.allegria=lim(P.allegria-7*ore);P.pulizia=lim(P.pulizia-4*ore);P.fiori=lim((P.fiori??70)-3*ore);P.energia=lim(P.energia+(P.nanna?30:-6)*ore)}
-decadi(Math.min(48,(Date.now()-P.ts)/36e5));P.ts=Date.now();
+const ASSENZA=Date.now()-(P.ts||Date.now());decadi(Math.min(48,(Date.now()-P.ts)/36e5));P.ts=Date.now();
 function salva(){P.ts=Date.now();try{localStorage.setItem("bebo-cura-v1",JSON.stringify(P))}catch(e){}}
 document.addEventListener("visibilitychange",salva);
 const barre=document.getElementById("barre");
@@ -387,14 +423,14 @@ setInterval(()=>{const ok=B.chiuso&&solePieno()&&(P.energia<25||B.ricarica);
   if(ok&&!B.ricarica){B.ricarica=true;umore("normale");frase(pick(["Tonatiuh! Apro il mio pannellino…","Tonatiuh! Mi ricarico al sole!"]),true)}
   if(B.ricarica){if(!ok&&P.energia<60){B.ricarica=false;frase(MONDO.meteo==="sereno"?"Ayyo… niente più tonatiuh. Resto chiuso.":"Ayyo, il tempo è brutto! Chiudo il pannellino…",true)}
     else{P.energia=lim(P.energia+.6);if(P.energia>=60){B.ricarica=false;umore("felice",3);B.saluta=30;frase("Carico! Tonatiuh, tlazohcamati! Ahuiyac!",true)}}}},1000);
-setInterval(()=>{decadi(1/3600);if(P.energia<=6&&!P.nanna&&!B.gioco)nanna(true);disegnaBarre();if(Date.now()-ultimoBisogno>(B.chiuso?18000:25000)){ultimoBisogno=Date.now();bisogni()}if(B.gioco){const r=Math.ceil((B.gioco.fine-Date.now())/1000);if(r<=0)fineGioco();else statoEl.textContent="Stelle: "+B.gioco.punti+" · "+r+" s"}},1000);
+setInterval(()=>{decadi(1/3600);if(P.energia<=6&&!P.nanna&&!B.gioco)nanna(true);disegnaBarre();if(Date.now()-ultimoBisogno>(B.chiuso?18000:25000)*fattore()*(1+(B.lamenti||0)*.7)){ultimoBisogno=Date.now();if(B.ultimoTocco>(B.toccoLamento||0)){B.lamenti=0;B.toccoLamento=B.ultimoTocco}if((B.lamenti||0)<3){const pr=B.testo;bisogni();if(B.testo!==pr)B.lamenti=(B.lamenti||0)+1}}if(B.gioco){const r=Math.ceil((B.gioco.fine-Date.now())/1000);if(r<=0)fineGioco();else statoEl.textContent="Stelle: "+B.gioco.punti+" · "+r+" s"}},1000);
 setInterval(()=>{const now=Date.now();
   if(!B.smontato&&!B.chiuso&&P.energia<25&&!P.nanna&&!B.gioco&&!B.att&&!B.tel&&!B.preso&&B.umore==="normale"&&now>(B.prossSmonta||0)){B.smontato=true;B.prossSmonta=now+45000;B.fineSmonta=now+6500;fumetto(pick(["Cochi... ayyo...","Ayyo... pataplotl...","Uff... cochi..."]),2.5);verso("sbadiglio")}
   if(B.smontato&&now>B.fineSmonta&&P.energia>=10&&!B.preso)rimonta()},1000);
 setInterval(()=>{if((P.posto==="mare"||caldo())&&P.coperto){P.coperto=false;etichettaCopri()}},2000);
 // col caldo si lamenta, suda e alla terza volta torna a casa al fresco
 setInterval(()=>{const now=Date.now();if(!caldo()){B.caldoVolte=0;return}if(B.att||B.mossa||B.gioco||P.nanna||B.tel||B.chiuso||B.umore!=="normale"||now<(B.prossCaldo||0))return;
-  B.prossCaldo=now+22000+Math.random()*10000;B.caldoVolte=(B.caldoVolte||0)+1;
+  B.prossCaldo=now+(22000+Math.random()*10000)*fattore();B.caldoVolte=(B.caldoVolte||0)+1;
   if(B.caldoVolte>=3){B.caldoVolte=0;frase(P.posto==="mare"?"Basta tonatiuh! Vado a calli al fresco!":"Troppo caldo! Vado dentro al fresco!",true);setTimeout(()=>{if(caldo()&&!B.att&&!B.gioco&&!P.nanna)vaiIn("casa")},2600)}
   else frase(pick(["Totonqui… che caldo!","Uff, sudo tutto!","Mi sciolgo come un gelato…","Totonqui! Un po' d'ombra?"]),true)},2000);
 setInterval(()=>{const now=Date.now();if(freddo()&&!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&B.umore==="normale"&&now>(B.prossFreddo||0)){B.prossFreddo=now+22000;frase(pick(["Brrr... cecec! Coprimi!","Cecec... calli?","Etciù! Cecec!"]),true)}},1000);
@@ -448,6 +484,9 @@ function fineQuiz(){B.prossima=Date.now()+8000;const n=Q.ok;quizEl.hidden=true;c
   if(n>=4){umore("festa",4);for(let i=0;i<50;i++)B.coriandoli.push({x:B.x+(Math.random()-.5)*60,y:-Math.random()*60,vx:(Math.random()-.5)*1.5,vy:Math.random()*1.5+.5,c:["#FF1744","#FFC107","#2ECC71","#00B0FF","#D500F9","#fff"][i%6]})}else umore(n>=2?"felice":"normale",3);
   frase((n>=4?"Ahuiyac! ":n>=2?"Cualli! ":"Tlein? ")+"Hai indovinato "+n+" parole su 5!"+(rec&&n>0?" Record!":""),true);Q=null}
 document.getElementById("q-chiudi").addEventListener("click",()=>{quizEl.hidden=true;Q=null;B.prossima=Date.now()+5000});
+const MODI_NOTA={tranquillo:"Parla solo quando lo tocchi. Niente proposte, poche lamentele.",normale:"Parla da solo ogni tanto, a voce solo se lo stai usando. Di notte (21:30–8) solo fumetti.",chiacchierone:"Parla e propone spesso, come un amico che non sta mai zitto."};
+function mostraModo(){document.querySelectorAll("#modi button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===modo()));document.getElementById("modonota").textContent=MODI_NOTA[modo()]}
+document.getElementById("modi").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;P.modo=b.dataset.m;salva();mostraModo();sveglia();frase(P.modo==="tranquillo"?"Cochi… parlo poco, promesso.":P.modo==="chiacchierone"?"Ahuiyac! Parliamo tanto!":"Cualli!",true)});mostraModo();
 const nomeIn=document.getElementById("nome");nomeIn.value=NOME;
 document.getElementById("nome-ok").addEventListener("click",()=>{NOME=nomeIn.value.trim().slice(0,20);try{localStorage.setItem("bebo-nome",NOME)}catch(e){}nomeIn.blur();sveglia();if(NOME){umore("felice",3);B.saluta=30;frase("Niltze "+NOME+"! Ahuiyac!",true)}else frase("Cualli!",true)});
 /* ---------- Fagli una domanda: risponde col vero se sa, altrimenti fa l'indovino ---------- */
@@ -1127,7 +1166,7 @@ function passo(ts){
   else if(B.gioco||P.nanna||B.annaffia||B.att||B.mossa){if(P.nanna&&B.umore!=="dorme")umore("dorme")}
   else if(B.umore==="normale"&&now-B.ultimoTocco>120000){dormi()}
   // vita normale
-  else if(B.umore==="normale"&&now>B.prossima&&!B.chiuso){B.prossima=now+6000+Math.random()*10000;const r=Math.random(),hh=new Date().getHours();if(hh>=7&&hh<22&&now>prossVolta){prossVolta=now+60000+Math.random()*50000;mossa("voltati")}else if(r<.3){inventa();}else if(r<.5){mossa(pick(["vola","rotola","piroetta","capriola","corsa"]))}else if(r<.62)B.tx=W*(.2+Math.random()*.6);else if(r<.65)B.vy=-4.5;else if(r<.85){fumetto(fraseCoerente());B.parla=12;dici(parole(B.testo))}else B.saluta=25}
+  else if(B.umore==="normale"&&now>B.prossima&&!B.chiuso){B.prossima=now+(6000+Math.random()*10000)*fattore();const r=Math.random(),hh=new Date().getHours();if(hh>=7&&hh<22&&now>prossVolta){prossVolta=now+60000+Math.random()*50000;mossa("voltati")}else if(r<.3){inventa();}else if(r<.5){mossa(pick(["vola","rotola","piroetta","capriola","corsa"]))}else if(r<.62)B.tx=W*(.2+Math.random()*.6);else if(r<.65)B.vy=-4.5;else if(r<.85){fumetto(fraseCoerente());B.parla=12;dici(parole(B.testo))}else B.saluta=25}
   // movimento
   // camminata naturale: parte piano, accelera, frena e si ferma (niente scatti)
   {const v0=B.vx||0;if(B.umore!=="dorme"&&!B.mossa&&!B.preso&&!B.salto){const AN=B.and=andatura(),d=B.tx-B.x,w=.055*Math.sqrt(AN.a);let a=w*w*d-2*w*v0;const am=.1*k/3*AN.a;a=Math.max(-am*1.6,Math.min(am*1.6,a));if(Math.sign(a)===Math.sign(v0)||!v0)a=Math.max(-am,Math.min(am,a));B.vx=v0+a*F;const vm=3.1*k/3*AN.v;if(Math.abs(B.vx)>vm)B.vx=Math.sign(B.vx)*vm;if(Math.abs(d)<.4&&Math.abs(B.vx)<.03){B.vx=0}B.x+=B.vx*F;
