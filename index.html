@@ -173,7 +173,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 31 del 20/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 32 del 20/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -669,14 +669,22 @@ function robot(){
     c.save();c.clip();ell(0,-ry*1.02,rx*1.2,.45,"rgba(85,103,122,.55)");ell(0,-ry*1.02+.6,rx*1.2,.3,"rgba(255,255,255,.6)");c.restore();
     ell(0,-ry*1.48,rx*.5,ry*.16,"#121C27");ell(-1.5,-ry*1.53,rx*.3,ry*.045,"#26364A");
     const re=.5+.5*Math.sin(t*.06);c.globalAlpha=Math.min(1,U*1.25)*(.45+.4*re);if(B.chiuso&&!dorme){ell(-3.4,-ry*1.47,1.7,1,LUCE);ell(3.4,-ry*1.47,1.7,1,LUCE);ell(-3.4,-ry*1.47-.7,1.9,.6,"#121C27");ell(3.4,-ry*1.47-.7,1.9,.6,"#121C27")}else{ell(-3.4,-ry*1.47,2,.4,LUCE);ell(3.4,-ry*1.47,2,.4,LUCE)}
-    if(B.ricarica||(PO.pan||0)>.01){PO.pan=(PO.pan||0)+((B.ricarica?1:0)-(PO.pan||0))*.04*F;const pn=PO.pan,sy=-ry*2.03-pn*7,inc2=(B.x<W/2?1:-1)*.28;
-      c.globalAlpha=Math.min(1,U*1.25);linea(0,-ry*2.03,0,sy,1.1,"#8496A9");c.save();c.translate(0,sy);c.rotate(inc2+Math.sin(t*.04)*.04);c.scale(pn,pn);
-      rr(-9,-3.6,18,5.4,.8);c.fillStyle="#B0BEC5";c.fill();rr(-8.3,-3.1,16.6,4.4,.5);c.fillStyle=lg(0,-3,0,1.3,[[0,"#1A3A8F"],[1,"#0D1F55"]]);c.fill();
-      c.strokeStyle="rgba(140,180,255,.55)";c.lineWidth=.22;for(let i=1;i<6;i++){c.beginPath();c.moveTo(-8.3+i*2.77,-3.1);c.lineTo(-8.3+i*2.77,1.3);c.stroke()}c.beginPath();c.moveTo(-8.3,-.9);c.lineTo(8.3,-.9);c.stroke();
-      c.fillStyle="rgba(255,255,255,.35)";c.beginPath();c.moveTo(-8,-3);c.lineTo(-3.5,-3);c.lineTo(-6,1.2);c.lineTo(-8,1.2);c.closePath();c.fill();
-      if(B.ricarica){const sc=(t*.25)%1;c.globalAlpha=(1-sc)*.9;for(let i=0;i<3;i++){const xx=-6+i*6,yy=-5-sc*7-i;linea(xx-1.2,yy,xx+1.2,yy,.4,"#FFEB3B");linea(xx,yy-1.2,xx,yy+1.2,.4,"#FFEB3B")}}
-      c.restore();c.globalAlpha=Math.min(1,U*1.25)}
-    c.globalAlpha=Math.min(1,U*1.25);palla(0,-ry*.55,2.2,2.2,B.ricarica?toni("#FFC107",.6+.4*Math.sin(t*.3)):luce());ell(-5.5,-ry*1.62,3.2,1.6,"rgba(255,255,255,.85)");c.restore()}
+    if(B.ricarica||(PO.pan||0)>.01){PO.pan=(PO.pan||0)+((B.ricarica?1:0)-(PO.pan||0))*.035*F;const pn=PO.pan,al=Math.min(1,U*1.25);c.globalAlpha=al;
+      // pannelli solari che si aprono ad ali sopra il guscio: prima esce la piastra centrale, poi si aprono le due ali
+      const su=Math.min(1,pn*2),ap=Math.max(0,pn*2-1),ap2=ap*ap*(3-2*ap),ty=-ry*1.98-su*1.4,cw=7.5;
+      const cella=(x0,y0,x1,y1,x2,y2,x3,y3,n)=>{c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineTo(x2,y2);c.lineTo(x3,y3);c.closePath();c.fillStyle="#B0BEC5";c.fill();
+        const ix=(x,y,X,Y,f)=>[x+(X-x)*f,y+(Y-y)*f];const m=.12;const p0=ix(x0,y0,x2,y2,m),p2=ix(x2,y2,x0,y0,m),p1=ix(x1,y1,x3,y3,m),p3=ix(x3,y3,x1,y1,m);
+        c.beginPath();c.moveTo(...p0);c.lineTo(...p1);c.lineTo(...p2);c.lineTo(...p3);c.closePath();c.fillStyle=lg(p0[0],p0[1],p2[0],p2[1],[[0,"#2348A8"],[1,"#0D1F55"]]);c.fill();
+        c.strokeStyle="rgba(150,190,255,.6)";c.lineWidth=.2;for(let i=1;i<n;i++){const f=i/n,A=ix(p0[0],p0[1],p1[0],p1[1],f),Bq=ix(p3[0],p3[1],p2[0],p2[1],f);c.beginPath();c.moveTo(...A);c.lineTo(...Bq);c.stroke()}
+        const A=ix(p0[0],p0[1],p3[0],p3[1],.5),Bq=ix(p1[0],p1[1],p2[0],p2[1],.5);c.beginPath();c.moveTo(...A);c.lineTo(...Bq);c.stroke()};
+      // piastra centrale (vista appena dall'alto: un rettangolo schiacciato)
+      if(su>0){c.save();c.translate(0,ty);cella(-cw,-4.2*su,cw,-4.2*su,cw,1.6,-cw,1.6,3);c.restore()}
+      // ali: incernierate ai lati della piastra, ruotano da chiuse (in piedi) ad aperte (orizzontali, appena all'insu')
+      if(ap>0)for(const sg of[-1,1]){const ang=(1-ap2)*Math.PI/2+.12,L=cw*1.7,hx=sg*cw,dx=Math.cos(ang)*L*sg,dy=-Math.sin(ang)*L;
+        c.save();c.translate(0,ty);cella(hx,-4.2,hx+dx,dy-4.2*ap2,hx+dx,dy+1.6*ap2,hx,1.6,3);c.restore()}
+      if(B.ricarica&&ap>.9){const sc=(t*.25)%1;c.globalAlpha=(1-sc)*.9*al;for(let i=0;i<3;i++){const xx=-14+i*14,yy=ty-4-sc*7-i;linea(xx-1.2,yy,xx+1.2,yy,.4,"#FFEB3B");linea(xx,yy-1.2,xx,yy+1.2,.4,"#FFEB3B")}}
+      c.globalAlpha=al}
+    c.globalAlpha=Math.min(1,U*1.25);palla(0,-ry*.55,2.2,2.2,B.ricarica?toni("#FF1744",Math.max(0,Math.sin(t*.2))):luce());if(B.ricarica){c.globalAlpha=Math.min(1,U*1.25)*.35*Math.max(0,Math.sin(t*.2));ell(0,-ry*.55,4.2,4.2,"#FF5252");c.globalAlpha=Math.min(1,U*1.25)}ell(-5.5,-ry*1.62,3.2,1.6,"rgba(255,255,255,.85)");c.restore()}
   c.restore();
 }
 
