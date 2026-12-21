@@ -81,6 +81,13 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #proposta.su{opacity:1;transform:none;pointer-events:auto}
 #proposta button{font:800 15px Nunito,sans-serif;padding:8px 14px;border-radius:999px;border:2px solid #111;background:#fff;color:#111;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 #proposta button.si{background:#FFC107}
+#riciclo{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);z-index:21;display:flex;justify-content:center;padding:0 8px}#riciclo[hidden]{display:none}
+#riciclo>div{background:var(--card);color:var(--ink);width:min(720px,100%);border-radius:20px;padding:10px 14px 14px;box-shadow:0 -10px 30px rgba(0,0,0,.35);text-align:center}
+#riciclo .ro{font-size:46px;line-height:1.1}#riciclo .rn{font:800 20px Nunito,sans-serif;margin:0}#riciclo .ri{font-size:14px;min-height:2.6em;margin:4px 0 8px;opacity:.85}
+#r-bidoni{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#r-bidoni button{display:flex;align-items:center;gap:6px;justify-content:center;font:800 13px/1.1 Nunito,sans-serif;padding:10px 4px;border-radius:12px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer}
+#r-bidoni button i{width:12px;height:14px;border-radius:3px;background:var(--c);flex:none}#r-bidoni button.ok{background:#43A047;border-color:#43A047;color:#fff}#r-bidoni button.no{background:#E53935;border-color:#E53935;color:#fff}
+#riciclo .qt{display:flex;justify-content:space-between;align-items:center;font:800 15px Nunito,sans-serif;opacity:.85}#riciclo .x{width:40px;height:40px;border-radius:20px;border:0;background:var(--line);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}
+#riciclo .rnota{font-size:11px;opacity:.6;margin:8px 0 0}
 #quiz{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);z-index:21;display:flex;justify-content:center;padding:0 8px}#quiz[hidden]{display:none}
 #quiz>div{background:var(--card);color:var(--ink);width:min(720px,100%);border-radius:20px;padding:10px 14px 14px;box-shadow:0 -10px 30px rgba(0,0,0,.35);text-align:center}
 #quiz .qt{display:flex;justify-content:space-between;align-items:center;font:800 15px Nunito,sans-serif;opacity:.85}
@@ -164,12 +171,18 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   <h4>Come prendersi cura di lui</h4>
   <p>Dagli da mangiare, lavalo, fallo giocare a prendere le stelle, mettilo a nanna e fagli le coccole. Se lo trascuri diventa triste e te lo dice nella sua lingua, ma <b>non muore mai</b>: aspetta solo che torni da lui.</p>
+  <h4>Amico del pianeta</h4>
+  <p>BeBo mangia sole: quando è scarico apre i suoi pannelli solari e si ricarica senza fumo e senza rumore. Gli piace aiutare il pianeta: fa la raccolta differenziata, raccoglie le cartacce, pianta alberi e ricorda di chiudere il rubinetto e spegnere la luce. La foglia verde in alto ti dice come sta il pianeta: più lo aiuti, più cresce.</p>
   <h4>Per i genitori</h4>
   <p>BeBo non chiede dati e non manda niente su internet: il suo nome, come sta e i record restano solo su questo telefono. Niente pubblicità, niente acquisti, niente chat con sconosciuti. Le domande che gli scrivi le legge solo lui, sul telefono.</p>
   <h4>Un segno sulla nuca</h4>
   <p>Quando si gira, sulla nuca si vede un piccolo segno a spirale con scritto <b>N°1</b>. Bedo dice che c'era già quando l'ha montato… e nessuno sa chi ce l'abbia messo.</p>
   <p style="text-align:center;font-style:italic;font-size:21px;margin-top:22px">… ma questa è tutta fantasia.</p>
 </article></div>
+<div id="riciclo" hidden role="dialog" aria-label="Raccolta differenziata"><div>
+  <div class="qt"><span id="r-punti">Rifiuto 1 di 6</span><button class="x" type="button" id="r-chiudi" aria-label="Chiudi">✕</button></div>
+  <div class="ro" id="r-ogg">📰</div><p class="rn" id="r-nome">Giornale</p><p class="ri" id="r-info">In quale bidone va?</p>
+  <div id="r-bidoni"></div><p class="rnota">Le regole possono cambiare un po' da comune a comune: controlla quelle del tuo.</p></div></div>
 <div id="quiz" hidden role="dialog" aria-label="Gioco delle parole"><div>
   <div class="qt"><span id="q-punti">Parola 1 di 5</span><button class="x" type="button" id="q-chiudi" aria-label="Chiudi">✕</button></div>
   <div class="qp" id="q-parola">niltze</div><p class="qs">Cosa vuol dire nella lingua di BeBo? Tocca la parola per risentirla.</p>
@@ -195,7 +208,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
     <h3>Quanto parla BeBo?</h3><div class="modi" id="modi"><button data-m="tranquillo">Tranquillo</button><button data-m="normale">Normale</button><button data-m="chiacchierone">Chiacchierone</button></div><p class="modonota" id="modonota"></p>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 38 del 21/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 39 del 21/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -209,7 +222,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 {
 const BEBOTL={niltze:"ciao","quen tinemi":"come stai",tlazohcamati:"grazie",quema:"sì",amo:"no",cualli:"bene","cualli-cualli":"benissimo",ahuiyac:"che bello",yohualtl:"buonanotte",nehuatl:"io",tehuatl:"tu",bedotl:"Bedo",tecnicotl:"tecnico",buonotl:"buono",chiamatl:"chiamata",messaggiotl:"messaggio",segreteriatl:"segreteria",calli:"casa",tletl:"caldaia",atl:"acqua",totonqui:"caldo",cecec:"freddo",tepoztli:"attrezzi",caloriferotl:"termosifone",pistolotl:"chiave inglese",tlacualli:"cibo",xocolatl:"cioccolato",caffetl:"caffè",pizzatl:"pizza",ciambelotl:"ciambella",tonatiuh:"sole",metztli:"luna",xochitl:"fiore",quiahuitl:"pioggia",cochi:"dormo",mitotia:"balliamo",cuica:"cantiamo",ayyo:"oh no",tlein:"cosa",pataplotl:"che botto",goltl:"gol"};
 const FRASI_IT=[["ayyo! messaggiotl!","Messaggio!"],["segreteriatl! ",""],["tletl acceso, calli totonqui","caldaia accesa, casa calda"],["calli cecec","casa fredda"],["tepoztli pronto","attrezzi pronti"],["xochitl per","un fiore per"],["quiahuitl...","piove..."]];
-const FRASI=["Niltze! Quen tinemi?","Caffetl? Cualli-cualli!","Xocolatl... ahuiyac!","Tlazohcamati!","Nehuatl + tehuatl = squadra!","Tletl acceso, calli totonqui!","Tonatiuh! Ahuiyac!","Tlein? Tlein?","Mitotia, mitotia!","Cuica, cuica, la la la!","Pizzatl a pranzo? Quema!","Buonotl finito: cualli!","Tepoztli pronto!","Quiahuitl... ombrello!","Ciambelotl per tutti!","Calli cecec? Arriva il tecnicotl!","Bedotl ci guarda: lavoriamo!","Bedotl! Dove sei? Niltze!","Tlazohcamati, Bedotl!","Bedotl dice: prima il lavoro, poi il caffetl!","Bedotl mi ha insegnato il tletl!","Quando torna Bedotl?","Bedotl sarebbe fiero di me!","Niltze Bedotl! Quen tinemi?","Bedotl dice: prima il caffetl!","Nehuatl + Bedotl = squadra!","Xochitl per te!","Metztli... yohualtl!","Goltl! Forza!"];
+const FRASI=["Niltze! Quen tinemi?","Caffetl? Cualli-cualli!","Xocolatl... ahuiyac!","Tlazohcamati!","Nehuatl + tehuatl = squadra!","Tletl acceso, calli totonqui!","Tonatiuh! Ahuiyac!","Tlein? Tlein?","Mitotia, mitotia!","Cuica, cuica, la la la!","Pizzatl a pranzo? Quema!","Buonotl finito: cualli!","Tepoztli pronto!","Quiahuitl... ombrello!","Ciambelotl per tutti!","Calli cecec? Arriva il tecnicotl!","Bedotl ci guarda: lavoriamo!","Bedotl! Dove sei? Niltze!","Tlazohcamati, Bedotl!","Bedotl dice: prima il lavoro, poi il caffetl!","Bedotl mi ha insegnato il tletl!","Quando torna Bedotl?","Bedotl sarebbe fiero di me!","Niltze Bedotl! Quen tinemi?","Bedotl dice: prima il caffetl!","Nehuatl + Bedotl = squadra!","Xochitl per te!","Metztli... yohualtl!","Goltl! Forza!","Nehuatl mangio tonatiuh: zero fumo!","Carta nel blu, vetro nel verde!","Atl è prezioso: chiudi il rubinetto!","Esci? Spegni la luce! Cualli!"];
 const PAROLE=Object.keys(BEBOTL).sort((a,b)=>b.length-a.length);
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 function parole(t){t=" "+t.toLowerCase().replace(/[^a-z\- ]+/g," ")+" ";const tr=[];for(const p of PAROLE){let i=t.indexOf(" "+p+" ");if(i<0&&!p.includes("-"))i=t.indexOf(" "+p+"-");if(i>=0&&!tr.some(q=>q[1].includes(p)))tr.push([i,p])}return tr.sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
@@ -264,6 +277,7 @@ const AZ=[
  {id:"parla",n:"Parla Bebotl",c:"#2ECC71",f(){sveglia();umore("normale");frase(fraseCoerente(),true)}},
  {id:"domanda",n:"Fagli una domanda",c:"#FFC107",f(){apriDomanda()}},
  {id:"quiz",n:"Gioco delle parole",c:"#7E57C2",f(){apriQuiz()}},
+ {id:"riciclo",n:"Raccolta differenziata",c:"#26A69A",f(){apriRiciclo()}},
  {id:"felice",n:"Contento",c:"#FF4FA3",f(){sveglia();umore("felice",5);fumetto("Ahuiyac! Cualli-cualli!");verso("risatina")}},
  {id:"triste",n:"Triste",c:"#1E3A8A",f(){sveglia();umore("triste",6);fumetto("Ayyo...",3);verso("uh")}},
  {id:"msg",n:"Messaggio in chat",c:"#FF1744",f(){sveglia();umore("avviso",5);B.oggetto="busta";frase("Ayyo! Messaggiotl! Ti scrive Alessio!",true)}},
@@ -309,7 +323,7 @@ function dormi(){umore("dorme");fumetto("Yohualtl...",2.5);verso("sbadiglio")}
 // si apre gia' pronto, nello stato giusto per l'ora: di notte dorme, di giorno saluta (BEDO: niente "tocca per svegliare")
 // la voce si sblocca da sola al primo tocco in qualunque punto
 for(const ev of ["pointerdown","touchend","click"])document.addEventListener(ev,()=>sblocca(),{capture:true,passive:true});
-setTimeout(()=>{B.ultimoTocco=Date.now();if(P.nanna||B.umore==="dorme"){umore("dorme");return}umore("felice",3);B.saluta=30;if(ASSENZA>3*36e5){const m=STAT.map(([k2])=>[k2,P[k2]]).sort((a,b)=>a[1]-b[1])[0];fumetto("Niltze"+tu()+"! Sei tornato, mi sei mancato!"+(m[1]<35?{pancia:" Ho tanta fame…",energia:" Sono stanco…",allegria:" Mi sono annoiato…",pulizia:" Sono tutto sporco…",fiori:" I fiori hanno sete!"}[m[0]]:""),4.5)}else fumetto("Niltze"+tu()+"! "+salutoGiusto()+" Quen tinemi?",3.5);B.parla=12},700);
+setTimeout(()=>{B.ultimoTocco=Date.now();if(P.nanna||B.umore==="dorme"){umore("dorme");return}umore("felice",3);B.saluta=30;if(ASSENZA>3*36e5){const m=STATB.map(([k2])=>[k2,P[k2]]).sort((a,b)=>a[1]-b[1])[0];fumetto("Niltze"+tu()+"! Sei tornato, mi sei mancato!"+(m[1]<35?{pancia:" Ho tanta fame…",energia:" Sono stanco…",allegria:" Mi sono annoiato…",pulizia:" Sono tutto sporco…",fiori:" I fiori hanno sete!"}[m[0]]:""),4.5)}else fumetto("Niltze"+tu()+"! "+salutoGiusto()+" Quen tinemi?",3.5);B.parla=12},700);
 cv.addEventListener("click",e=>{if(B.noClick){B.noClick=false;return}sblocca();B.ultimoTocco=Date.now();
   if(B.smontato&&!B.gioco){rimonta();P.allegria=lim(P.allegria+2);return}
   if(B.gioco){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const i=B.gioco.stelle.findIndex(s=>Math.hypot(s.x-x,s.y-y)<34);if(i>=0){const s=B.gioco.stelle.splice(i,1)[0];B.gioco.punti++;B.vy=-4;for(let j=0;j<10;j++)B.coriandoli.push({x:s.x,y:s.y,vx:(Math.random()-.5)*3,vy:(Math.random()-.5)*3,c:"#FFE066"});if(B.gioco.punti%3===0){fumetto("Ahuiyac!",1.2);B.parla=6}}return}
@@ -320,9 +334,40 @@ cv.addEventListener("click",e=>{if(B.noClick){B.noClick=false;return}sblocca();B
    if(Math.abs(lx)<18&&ly<-24&&ly>=-52&&!B.preso){carezza();return}}
   rispostaTocco()});
 let ultimaCarezza=0;
+/* ---------- Raccolta differenziata (BEDO: rispetto per l'ambiente, solare, differenziata) ---------- */
+const BIDONI={carta:["Carta e cartone","#1E88E5"],plastica:["Plastica e metalli","#FBC02D"],vetro:["Vetro","#43A047"],organico:["Organico","#8D6E63"],indiff:["Indifferenziato","#9E9E9E"]};
+const RIFIUTI=[["Giornale vecchio","📰","carta","La carta pulita torna a essere carta nuova!"],["Scatola di cartone","📦","carta","Il cartone va piegato e messo nella carta."],["Quaderno finito","📓","carta","Carta pulita: va nel blu."],["Sacchetto del pane di carta","🥖","carta","Se è pulito va nella carta."],
+ ["Lattina","🥫","plastica","Lattine e scatolette vanno con plastica e metalli."],["Flacone dello shampoo","🧴","plastica","Svuotalo bene e mettilo nella plastica."],["Bicchiere di plastica","🥤","plastica","I bicchieri di plastica vanno nella plastica."],["Scatoletta del tonno","🐟","plastica","Le scatolette di metallo vanno con plastica e metalli."],
+ ["Bottiglia di vetro","🍾","vetro","Il vetro si ricicla all'infinito!"],["Vasetto del miele","🍯","vetro","Il vasetto nel vetro, il tappo con plastica e metalli."],
+ ["Buccia di banana","🍌","organico","Gli avanzi diventano terriccio per i fiori!"],["Torsolo di mela","🍎","organico","Gli scarti della frutta vanno nell'organico."],["Gusci d'uovo","🥚","organico","I gusci d'uovo vanno nell'organico."],["Foglie secche","🍂","organico","Foglie e piante vanno nell'organico."],
+ ["Spazzolino vecchio","🪥","indiff","Lo spazzolino non si ricicla: indifferenziato."],["Penna scarica","🖊️","indiff","Le penne vanno nell'indifferenziato."],["Cerotto usato","🩹","indiff","I cerotti vanno nell'indifferenziato."],["Giocattolo rotto","🧸","indiff","Se non si può regalare o aggiustare, indifferenziato."]];
+const riciEl=document.getElementById("riciclo"),rOgg=document.getElementById("r-ogg"),rNome=document.getElementById("r-nome"),rInfo=document.getElementById("r-info"),rPunti=document.getElementById("r-punti");
+document.getElementById("r-bidoni").innerHTML=Object.entries(BIDONI).map(([k2,[n,col]])=>`<button type="button" data-b="${k2}" style="--c:${col}"><i></i>${n}</button>`).join("");
+let RC=null;
+function apriRiciclo(){B.prossima=Date.now()+1e9;sblocca();sveglia();fermaScena();if(P.nanna)nanna(false);RC={n:0,ok:0,fatti:[]};riciEl.hidden=false;nuovoRifiuto();frase("Nehuatl aiuto il pianeta! Dove va?",true)}
+function nuovoRifiuto(){if(RC.n>=6){fineRiciclo();return}let r;do{r=pick(RIFIUTI)}while(RC.fatti.includes(r[0]));RC.fatti.push(r[0]);RC.r=r;RC.n++;RC.risposto=false;
+  rOgg.textContent=r[1];rNome.textContent=r[0];rInfo.textContent="In quale bidone va?";rPunti.textContent="Rifiuto "+RC.n+" di 6 · giusti: "+RC.ok;document.querySelectorAll("#r-bidoni button").forEach(b=>b.className="")}
+document.getElementById("r-bidoni").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!RC||RC.risposto)return;RC.risposto=true;const r=RC.r;
+  if(b.dataset.b===r[2]){b.className="ok";RC.ok++;P.pianeta=lim((P.pianeta??60)+3);umore("festa",1.5);frase(pick(["Quema! Giusto!","Ahuiyac! Il pianeta ringrazia!","Cualli-cualli!"]),true);rInfo.textContent="Giusto! "+r[3]}
+  else{b.className="no";document.querySelector(`#r-bidoni button[data-b="${r[2]}"]`).className="ok";umore("pensa",1.5);fumetto("Quasi! Va in: "+BIDONI[r[2]][0],2.5);B.parla=6;rInfo.textContent=r[3]}
+  rPunti.textContent="Rifiuto "+RC.n+" di 6 · giusti: "+RC.ok;disegnaBarre();setTimeout(()=>{if(!riciEl.hidden)nuovoRifiuto()},2600)});
+function fineRiciclo(){B.prossima=Date.now()+8000;const n=RC.ok;riciEl.hidden=true;RC=null;if(n>(P.recordRiciclo||0))P.recordRiciclo=n;salva();umore(n>=5?"festa":n>=3?"felice":"normale",3);
+  frase((n>=5?"Ahuiyac! Sei un campione del pianeta! ":n>=3?"Cualli! ":"Tlein? Riproviamo! ")+n+" su 6 giusti!",true)}
+document.getElementById("r-chiudi").addEventListener("click",()=>{riciEl.hidden=true;RC=null;B.prossima=Date.now()+5000});
+/* "Dove lo butto?": risposta veloce dentro "Fagli una domanda" */
+const DOVE=[["giornal","carta"],["cartone","carta"],["scatola","carta"],["quadern","carta"],["libr","carta"],["foglio","carta"],["carta","carta"],
+ ["lattin","plastica"],["scatolett","plastica"],["bottiglia di plastica","plastica"],["plastica","plastica"],["flacon","plastica"],["bicchier","plastica"],["tappo","plastica"],["alluminio","plastica"],["vaschett","plastica"],
+ ["bottiglia di vetro","vetro"],["vasett","vetro"],["barattol","vetro"],["vetro","vetro"],
+ ["buccia","organico"],["bucce","organico"],["avanz","organico"],["torsol","organico"],["gusci","organico"],["fondi del caff","organico"],["foglie","organico"],["lische","organico"],["frutta","organico"],["verdura","organico"],
+ ["spazzolin","indiff"],["penna","indiff"],["cerott","indiff"],["giocattol","indiff"],["pannolin","indiff"],["mozzicon","indiff"]];
+const DOVE_SPECIALI=[["scontrin","Lo scontrino è carta speciale: va nell'indifferenziato."],["pizza","Il cartone della pizza: se è pulito nella carta, se è sporco di unto dipende dal comune (organico o indifferenziato)."],["pil","Le pile vanno negli appositi contenitori, nei negozi o all'isola ecologica!"],["batteri","Le batterie vanno negli appositi contenitori, mai nel bidone!"],["farmac","I farmaci scaduti vanno nei contenitori vicino alle farmacie."],["medicin","I farmaci scaduti vanno nei contenitori vicino alle farmacie."],["lampadin","Le lampadine vanno all'isola ecologica o nei contenitori dei negozi."],["olio","L'olio usato va all'isola ecologica, mai nel lavandino!"],["vestit","I vestiti usati vanno nei contenitori gialli per abiti o si regalano!"],["telefon","Telefoni e cose elettroniche vanno all'isola ecologica."]];
+function doveLoButto(q){if(!ha(q,"dove ","butt","bidone","differenziat","ricicl","spazzatur","rifiut","va nel","va nella"))return null;
+  for(const[w,t]of DOVE_SPECIALI)if(q.includes(w))return{t,v:["tlein"],u:"pensa"};
+  for(const[w,b]of DOVE)if(q.includes(w))return{t:"Va in: "+BIDONI[b][0].toUpperCase()+"! "+(RIFIUTI.find(r=>r[2]===b)||["","","",""])[3]+" (Controlla le regole del tuo comune.)",v:["cualli"],u:"felice"};
+  return{t:"Tlein? Dimmi cos'è e ti dico dove va! Per esempio: dove butto la lattina?",v:["tlein"],u:"pensa"}}
 /* BeBo ogni tanto propone qualcosa, solo se lo stai usando; "Dopo" lo fa aspettare a lungo */
 const propEl=document.getElementById("proposta");let PROP=null,prossProposta=Date.now()+90000;
-function proposte(){const o=[];if(P.energia>30)o.push(["Giochiamo a prendere le stelle?",()=>gioca()]);o.push(["Facciamo il gioco delle parole?",()=>apriQuiz()]);
+function proposte(){const o=[];if(P.energia>30)o.push(["Giochiamo a prendere le stelle?",()=>gioca()]);o.push(["Facciamo il gioco delle parole?",()=>apriQuiz()]);o.push(["Mi aiuti con la raccolta differenziata?",()=>apriRiciclo()]);if((P.pianeta??60)<50)o.push(["Il pianeta è un po' triste… facciamo la differenziata?",()=>apriRiciclo()]);
   if(P.allegria<75)o.push(["Mi fai una coccola?",()=>{coccole();disegnaBarre()}]);if(P.pancia<55)o.push(["Ho un po' di fame… mi dai qualcosa?",()=>{apri("cura");cibi.hidden=false}]);
   if(P.pulizia<50)o.push(["Mi fai il bagno?",()=>{lava();disegnaBarre()}]);if(estate()&&momento()==="giorno"&&MONDO.meteo==="sereno"&&P.posto!=="mare")o.push(["Andiamo al mare?",()=>vaiIn("mare")]);
   if(caldo()&&P.posto!=="casa")o.push(["Torniamo a casa al fresco?",()=>vaiIn("casa")]);o.push(["Vuoi vedermi fare una piroetta?",()=>mossa("piroetta")]);o.push(["Mi fai una domanda?",()=>apriDomanda()]);return o}
@@ -333,7 +378,7 @@ document.getElementById("p-no").addEventListener("click",()=>{chiudiProposta(600
 setInterval(()=>{const now=Date.now();
   if(PROP){const r=fum.getBoundingClientRect(),pr=palco.getBoundingClientRect();propEl.style.left=Math.max(8,r.left-pr.left+r.width/2-80)+"px";propEl.style.top=(r.bottom-pr.top+22)+"px";
     if(now>PROP.fino||B.att||B.gioco||P.nanna||B.uovo)chiudiProposta(480000*fattore());return}
-  const attivo=now-B.ultimoTocco<90000,libero=!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&!B.tel&&!B.chiuso&&!B.svegliando&&B.umore==="normale"&&pannello.hidden&&storia.hidden&&domEl.hidden&&quizEl.hidden&&!B.testo;
+  const attivo=now-B.ultimoTocco<90000,libero=!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&!B.tel&&!B.chiuso&&!B.svegliando&&B.umore==="normale"&&pannello.hidden&&storia.hidden&&domEl.hidden&&quizEl.hidden&&riciEl.hidden&&!B.testo;
   if(attivo&&libero&&now>prossProposta&&modo()!=="tranquillo")proponi()},250);
 function carezza(){const now=Date.now();P.allegria=lim(P.allegria+3);umore("felice",2.5);B.vy=0;
   if(now-ultimaCarezza<5000){fumetto(pick(["Mmm… ancora!","Che bello… mmm","Ihih, mi piace!"]),2);B.parla=5}
@@ -341,11 +386,12 @@ function carezza(){const now=Date.now();P.allegria=lim(P.allegria+3);umore("feli
   ultimaCarezza=now;for(let i=0;i<3;i++)B.coriandoli.push({x:B.x+(Math.random()-.5)*20*k/3,y:G-60*k,vx:(Math.random()-.5)*.6,vy:-.6-Math.random()*.5,c:"#FF6FA8",cuore:1})}
 
 /* ---------- BeBo da accudire (come i vecchi animaletti elettronici) ---------- */
-const STAT=[["pancia","Pancia","#FF9800"],["energia","Energia","#3F6FD8"],["allegria","Allegria","#FF4FA3"],["pulizia","Pulizia","#00BCD4"],["fiori","Fiori","#43A047"]];
-let P={pancia:75,energia:80,allegria:75,pulizia:85,ts:Date.now(),nato:Date.now(),nanna:false,record:0,fiori:70,posto:"giardino"};
+const STAT=[["pancia","Pancia","#FF9800"],["energia","Energia","#3F6FD8"],["allegria","Allegria","#FF4FA3"],["pulizia","Pulizia","#00BCD4"],["fiori","Fiori","#43A047"],["pianeta","Pianeta","#26A69A"]];
+const STATB=STAT.filter(x=>x[0]!=="pianeta");
+let P={pancia:75,energia:80,allegria:75,pulizia:85,ts:Date.now(),nato:Date.now(),nanna:false,record:0,fiori:70,pianeta:60,posto:"giardino"};
 try{const x=JSON.parse(localStorage.getItem("bebo-cura-v1")||"null");if(x&&typeof x.pancia==="number")P=Object.assign(P,x)}catch(e){}
 const lim=v=>Math.max(4,Math.min(100,v));
-function decadi(ore){P.pancia=lim(P.pancia-9*ore);P.allegria=lim(P.allegria-7*ore);P.pulizia=lim(P.pulizia-4*ore);P.fiori=lim((P.fiori??70)-3*ore);P.energia=lim(P.energia+(P.nanna?30:-6)*ore)}
+function decadi(ore){P.pancia=lim(P.pancia-9*ore);P.allegria=lim(P.allegria-7*ore);P.pulizia=lim(P.pulizia-4*ore);P.fiori=lim((P.fiori??70)-3*ore);P.pianeta=lim((P.pianeta??60)-1.5*ore);P.energia=lim(P.energia+(P.nanna?30:-6)*ore)}
 const ASSENZA=Date.now()-(P.ts||Date.now());decadi(Math.min(48,(Date.now()-P.ts)/36e5));P.ts=Date.now();
 function salva(){P.ts=Date.now();try{localStorage.setItem("bebo-cura-v1",JSON.stringify(P))}catch(e){}}
 document.addEventListener("visibilitychange",salva);
@@ -380,7 +426,7 @@ function rispostaTocco(){const now=Date.now();tocchi=tocchi.filter(x=>now-x<6000
   B.vy=-4;
   if(freddo()){frase("Brrr... cecec! Coprimi!",true);return}
   if(caldo()){B.caldoVolte=(B.caldoVolte||0)+1;frase(pick(["Totonqui! Che caldo… sudo tutto!","Uff, mi sciolgo! Torniamo a calli al fresco?","Totonqui… un gelato e poi a casa?","Che caldo! Andiamo all'ombra, in calli?"]),true);return}
-  const m=STAT.map(([k2])=>[k2,P[k2]]).sort((a,b)=>a[1]-b[1])[0];
+  const m=STATB.map(([k2])=>[k2,P[k2]]).sort((a,b)=>a[1]-b[1])[0];
   if(m[1]<35){const F={pancia:"Tlacualli? Ho un po' di fame...",energia:"Cochi... sono stanco.",allegria:"Mitotia? Giochi con me?",pulizia:"Atl? Mi fai il bagno?",fiori:"Xochitl... i fiori hanno sete!"};umore("normale");frase(F[m[0]],true);return}
   if(B.ultimoCibo&&now-B.ultimoCibo<60000){umore("felice",2.5);frase("Tlazohcamati per il tlacualli!",true);return}
   const h=new Date().getHours(),me=MONDO.meteo,g=aperto(),op=[];if(P.posto==="mare"&&me==="sereno"&&momento()==="giorno")op.push("Tonatiuh e atl! Che bello il mare!");
@@ -414,7 +460,7 @@ function bisogni(){if(B.chiuso&&!B.parla&&(B.umore==="normale"||B.umore==="trist
     const t=fame&&sc?pick(["Tlacualli… e poi cochi. Sono a terra!","Ho fame e sono scarico… aiuto!"]):fame?pick(["Tlacualli… ho fame! Mi dai una pizzatl?","Gnam? Ho la pancia vuota…","Una ciambelotl… per favore?"+tu(.5)]):B.ricarica?pick(["Tonatiuh… mi sto ricaricando!","Pannellino al sole… mmm, che bello.","Ancora un po' di tonatiuh…"]):(momento()==="giorno"&&MONDO.meteo==="sereno"&&!aperto())?pick(["C'è il tonatiuh fuori… portami in giardino!","Fuori c'è il sole! Portami fuori a ricaricarmi?"]):pick(["Sono scarico… e il tonatiuh non c'è. Resto chiuso.","Cochi… niente energia. Un caffetl?","Batteria a terra… mettimi a nanna?"]);
     umore("triste",4);frase(t,true);return}
   if(B.gioco||B.tel||P.nanna||B.umore!=="normale")return;
-  const m=STAT.map(([k])=>[k,P[k]]).sort((a,b)=>a[1]-b[1])[0];if(m[1]>=30)return;
+  const m=STATB.map(([k])=>[k,P[k]]).sort((a,b)=>a[1]-b[1])[0];if(m[1]>=30)return;
   const F={pancia:"Tlacualli... tlacualli!",energia:"Cochi... yohualtl...",allegria:"Ayyo... mitotia?",pulizia:"Ayyo! Atl, atl!"};
   umore("triste",4);frase(F[m[0]],true);if(m[0]==="energia")verso("sbadiglio")}
 let ultimoBisogno=Date.now();
@@ -422,7 +468,7 @@ function solePieno(){return momento()==="giorno"&&MONDO.meteo==="sereno"&&aperto
 setInterval(()=>{const ok=B.chiuso&&solePieno()&&(P.energia<25||B.ricarica);
   if(ok&&!B.ricarica){B.ricarica=true;umore("normale");frase(pick(["Tonatiuh! Apro il mio pannellino…","Tonatiuh! Mi ricarico al sole!"]),true)}
   if(B.ricarica){if(!ok&&P.energia<60){B.ricarica=false;frase(MONDO.meteo==="sereno"?"Ayyo… niente più tonatiuh. Resto chiuso.":"Ayyo, il tempo è brutto! Chiudo il pannellino…",true)}
-    else{P.energia=lim(P.energia+.6);if(P.energia>=60){B.ricarica=false;umore("felice",3);B.saluta=30;frase("Carico! Tonatiuh, tlazohcamati! Ahuiyac!",true)}}}},1000);
+    else{P.energia=lim(P.energia+.6);P.pianeta=lim((P.pianeta??60)+.05);if(P.energia>=60){B.ricarica=false;umore("felice",3);B.saluta=30;frase("Carico! Tonatiuh, tlazohcamati! Ahuiyac!",true)}}}},1000);
 setInterval(()=>{decadi(1/3600);if(P.energia<=6&&!P.nanna&&!B.gioco)nanna(true);disegnaBarre();if(Date.now()-ultimoBisogno>(B.chiuso?18000:25000)*fattore()*(1+(B.lamenti||0)*.7)){ultimoBisogno=Date.now();if(B.ultimoTocco>(B.toccoLamento||0)){B.lamenti=0;B.toccoLamento=B.ultimoTocco}if((B.lamenti||0)<3){const pr=B.testo;bisogni();if(B.testo!==pr)B.lamenti=(B.lamenti||0)+1}}if(B.gioco){const r=Math.ceil((B.gioco.fine-Date.now())/1000);if(r<=0)fineGioco();else statoEl.textContent="Stelle: "+B.gioco.punti+" · "+r+" s"}},1000);
 setInterval(()=>{const now=Date.now();
   if(!B.smontato&&!B.chiuso&&P.energia<25&&!P.nanna&&!B.gioco&&!B.att&&!B.tel&&!B.preso&&B.umore==="normale"&&now>(B.prossSmonta||0)){B.smontato=true;B.prossSmonta=now+45000;B.fineSmonta=now+6500;fumetto(pick(["Cochi... ayyo...","Ayyo... pataplotl...","Uff... cochi..."]),2.5);verso("sbadiglio")}
@@ -439,7 +485,7 @@ setInterval(salva,5000);
 disegnaBarre();etichettaNanna();etichettaCopri();
 
 /* ---------- barra delle sezioni in fondo e pannelli ---------- */
-const SEZ={cura:["c-mangia","c-lava","c-nanna","c-coccole","c-annaffia","c-copri"],gioca:["c-gioca","t-inventa","t-festa","t-ciao","t-parla","t-domanda","t-quiz","t-felice","t-triste"],mondo:["t-casa","t-giardino","t-mare","t-pioggia","t-neve","t-sole","t-dorme"],mosse:["t-vola","t-rotola","t-piroetta","t-capriola","t-corsa"],ufficio:["t-msg","t-segr","t-tel"]};
+const SEZ={cura:["c-mangia","c-lava","c-nanna","c-coccole","c-annaffia","c-copri"],gioca:["c-gioca","t-inventa","t-festa","t-ciao","t-parla","t-domanda","t-quiz","t-riciclo","t-felice","t-triste"],mondo:["t-casa","t-giardino","t-mare","t-pioggia","t-neve","t-sole","t-dorme"],mosse:["t-vola","t-rotola","t-piroetta","t-capriola","t-corsa"],ufficio:["t-msg","t-segr","t-tel"]};
 const TIT={cura:"Prenditi cura di BeBo",gioca:"Gioca con BeBo",mondo:"Il suo mondo",mosse:"Mosse",parole:"Le parole di BeBo"};
 for(const[sz,ids]of Object.entries(SEZ)){const box=sz==="cura"?document.getElementById("cure"):document.getElementById("s-"+sz);ids.forEach(id=>{const el=document.getElementById(id);if(el)box.appendChild(el)})}
 const pannello=document.getElementById("pannello");let sezAperta=null;
@@ -451,7 +497,7 @@ document.getElementById("pchiudi").addEventListener("click",chiudiPannello);
 pannello.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.id==="pchiudi")return;if(b.id==="c-mangia"||b.closest("#voc"))return;setTimeout(chiudiPannello,120)});
 cv.addEventListener("pointerdown",()=>{if(!pannello.hidden)chiudiPannello()},true);
 // anelli sempre visibili sul palco
-const ICO={pancia:"M5 2v8a3 3 0 0 0 2 2.8V22h2v-9.2A3 3 0 0 0 11 10V2H9v6H8V2H7v6H6V2zm11 0c-2 0-3 3-3 6s1 4 2 4v10h2V2z",energia:"M13 2L4 14h6l-1 8 9-12h-6z",allegria:"M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.3-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z",pulizia:"M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z",fiori:"M12 7a3 3 0 1 1 0-.1zM12 2a3 3 0 0 1 3 3 3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-6 0 3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3-3zM11 13h2v9h-2z"};
+const ICO={pianeta:"M4 20C4 10 10 4 20 4c0 10-6 16-16 16zm2.5-2.5C10 14 13 11 17 7",pancia:"M5 2v8a3 3 0 0 0 2 2.8V22h2v-9.2A3 3 0 0 0 11 10V2H9v6H8V2H7v6H6V2zm11 0c-2 0-3 3-3 6s1 4 2 4v10h2V2z",energia:"M13 2L4 14h6l-1 8 9-12h-6z",allegria:"M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.7 4.5c2 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.3-2.6 4.3-2.6 3.7 0 5.8 3.9 4.3 7.3C19.5 16.4 12 21 12 21z",pulizia:"M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z",fiori:"M12 7a3 3 0 1 1 0-.1zM12 2a3 3 0 0 1 3 3 3 3 0 0 1 3 3 3 3 0 0 1-3 3 3 3 0 0 1-6 0 3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3-3zM11 13h2v9h-2z"};
 const anelli=document.getElementById("anelli");
 anelli.innerHTML=STAT.map(([k2,n,col])=>`<span id="a-${k2}" title="${n}" style="--c:${col};--v:50"><i><svg viewBox="0 0 24 24"><path d="${ICO[k2]}"/></svg></i></span>`).join("");
 anelli.addEventListener("click",()=>apri("cura"));
@@ -500,7 +546,7 @@ function apriDomanda(){sblocca();sveglia();fermaScena();domEl.hidden=false;domIn
 const GIORNI=["domenica","lunedì","martedì","mercoledì","giovedì","venerdì","sabato"],MESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
 function nor(t){return " "+t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]+/g," ").replace(/\s+/g," ").trim()+" "}
 const ha=(q,...w)=>w.some(x=>q.includes(x));
-function rispostaVera(q){const d=new Date(),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,"0"),me=MONDO.meteo,m=momento();
+function rispostaVera(q){const DL=doveLoButto(q);if(DL)return DL;const d=new Date(),hh=d.getHours(),mm=String(d.getMinutes()).padStart(2,"0"),me=MONDO.meteo,m=momento();
   if(ha(q," dormi "," vai a dormire"," va a dormire"," a nanna"," fai la nanna"," buonanotte"," buona notte"," riposati"," riposa "," chiuditi"," nanna "))return{t:pick(["Quema… yohualtl!","Cochi, cochi… buonanotte!","Quema! Mi chiudo nel guscio… yohualtl."]),v:["yohualtl"],azione:"nanna"};
   if(ha(q,"domani","dopodomani","settimana prossima","anno prossimo"," futuro"))return null; // il futuro non lo sa: indovino
   if(ha(q,"che ore","che ora","ora e ","ore sono","orario"))return{t:`Sono le ${hh}:${mm}!`+(hh>=22||hh<6?" È ora di nanna… yohualtl!":""),v:["tlein"],o:"orologio"};
@@ -850,6 +896,11 @@ const COLORI=["#E53935","#FB8C00","#FDD835","#43A047","#1E88E5","#8E24AA","#EC40
 const R=(x,y)=>[B.x+(x-35)*k,G+B.y+(y-62)*k];
 function qAtt(){const a=B.att;return a?Math.min(1,(Date.now()-a.inizio)/a.dur):0}
 function nota(x,y,col){c.fillStyle=col;c.font=`800 ${Math.round(5*k)}px Nunito,sans-serif`;c.fillText(pick(["♪","♫"]),x,y)}
+function disegnaRifiuto(tipo,x,y,s){c.save();c.translate(x,y);c.scale(s,s);
+  if(tipo==="lattina"){rr(-2.2,-4,4.4,8,1);c.fillStyle="#E53935";c.fill();c.fillStyle="#ECEFF1";c.fillRect(-2.2,-1,4.4,1.4)}
+  else if(tipo==="bottiglia"){rr(-2.4,-3,4.8,8,1.4);c.fillStyle="rgba(129,212,250,.9)";c.fill();c.fillStyle="#1565C0";c.fillRect(-1.1,-5.2,2.2,2.2)}
+  else{c.beginPath();c.moveTo(-3,-2);c.lineTo(2,-3.4);c.lineTo(3.6,1);c.lineTo(-.6,3.4);c.lineTo(-3.6,1.4);c.closePath();c.fillStyle="#F5F5F5";c.fill();c.strokeStyle="#B0BEC5";c.lineWidth=.4;c.stroke()}
+  c.restore()}
 const ATT={
  palla:{n:"Calcio",dove:"giardino",ok:()=>MONDO.meteo!=="neve",dur:9000,
   avvio(a){const d=Math.random()<.5?-1:1;a.v={col:pick(COLORI),x:d<0?W+20:-20,y:G-4*k,vx:-d*3,vy:0,calcio:0,esito:Math.random()<.6?"gol":"rimbalzo"};frase(pick(["Tlein? Pallotl!","Goltl? Quema!","Mitotia con pallotl!"]))},
@@ -948,6 +999,26 @@ const ATT={
   mani:(a,q,t,h)=>[[22,40+Math.sin(t*.8)*3],[48,40-Math.sin(t*.8)*3]],
   mondo(a,q){const v=a.v,[cx,cy]=R(35,10);for(let i=0;i<v.n;i++){const p=(B.t*.06+i/v.n)%1,x=cx+Math.cos(p*Math.PI*2)*15*k/1.6,y=(v.cade&&q>.8)?Math.min(G-4,cy+(q-.8)*900+i*6):cy-Math.abs(Math.sin(p*Math.PI*2))*18*k/1.4;ell(x,y,3.4*k/1.4,3.4*k/1.4,v.c[i])}},
   fine(a){if(a.v.cade){umore("triste",2.5);frase("Ayyo! Pataplotl!",true)}else{umore("felice",2.5);frase("Ahuiyac! Cualli-cualli!",true)}}},
+ cartaccia:{n:"Raccoglie una cartaccia",dove:"*",ok:()=>P.posto!=="casa",dur:15000,
+  avvio(a){const tipo=pick(["lattina","bottiglia","cartaccia"]);a.v={x:W*rnd(.3,.7),bin:B.x<W/2?W*.86:W*.14,tipo,preso:0,messo:0};B.tx=a.v.x;frase(pick(["Tlein? Una cartaccia per terra!","Ayyo, qualcuno ha buttato un rifiuto!"]))},
+  mani:(a,q,t,h)=>a.v.preso&&!a.v.messo?[null,[52,46]]:null,
+  mano(a){if(a.v.preso&&!a.v.messo)disegnaRifiuto(a.v.tipo,56,47,1)},
+  mondo(a,q){const v=a.v,bk=v.tipo==="cartaccia"?"carta":"plastica",col=BIDONI[bk][1],bw=15*k,bh=20*k;
+   c.fillStyle="rgba(0,0,0,.18)";c.beginPath();c.ellipse(v.bin,G+1,bw*.6,bh*.08,0,0,7);c.fill();
+   rr(v.bin-bw/2,G-bh,bw,bh,2*k);c.fillStyle=col;c.fill();rr(v.bin-bw*.56,G-bh-2.5*k,bw*1.12,3*k,1.2*k);c.fillStyle="#37474F";c.fill();
+   c.fillStyle="#fff";c.font=`800 ${Math.round(8*k)}px Nunito,sans-serif`;c.textAlign="center";c.fillText("♻",v.bin,G-bh*.38);c.textAlign="start";
+   if(!v.preso){c.save();c.translate(v.x,G-2*k);c.scale(k,k);c.translate(-35,-62);disegnaRifiuto(v.tipo,35,60,1);c.restore();
+     if(Math.abs(B.x-v.x)<10*k){v.preso=1;B.tx=v.bin+(v.bin>B.x?-17:17)*k;fumetto("Lo porto nel bidone!",2);B.parla=5}}
+   else if(!v.messo&&Math.abs(B.x-B.tx)<4*k){v.messo=1;P.pianeta=lim((P.pianeta??60)+3);umore("felice",3);frase(bk==="carta"?"Carta nel blu! Il pianeta ringrazia!":"Plastica e metalli nel giallo! Ahuiyac!",true)}}},
+ albero:{n:"Pianta un albero",dove:"giardino",ok:()=>MONDO.meteo!=="neve",dur:13000,
+  avvio(a){a.v={x:Math.max(30*k,Math.min(W-30*k,B.x+(B.x<W/2?30:-30)*k))};frase(pick(["Piantiamo un albero: aria pulita!","Xochitl e alberi: il pianeta sorride!"]))},
+  mani:(a,q,t,h)=>q<.55?[null,[54,50+Math.sin(t*1.2)*3]]:null,
+  mano(a,q,t){if(q<.55){c.save();c.translate(56,50+Math.sin(t*1.2)*3);c.rotate(.5);linea(0,-9,0,6,1.2,"#8D6E63");c.beginPath();c.moveTo(-2.6,6);c.lineTo(2.6,6);c.lineTo(1.8,11);c.lineTo(-1.8,11);c.closePath();c.fillStyle="#90A4AE";c.fill();c.restore()}},
+  mondo(a,q){const x=a.v.x,cr=Math.max(0,Math.min(1,(q-.35)/.6)),hh=(5+34*cr)*k;
+   c.fillStyle="#6D4C41";c.beginPath();c.ellipse(x,G,9*k,2.6*k,0,Math.PI,0);c.fill();
+   if(q>.3){linea(x,G-1,x,G-hh,Math.max(1.5,(1+2*cr)*k),"#795548");
+     for(const [dx,dy,r] of [[-6,-.75,6],[6,-.8,6],[0,-1,7.5]]){const rr2=r*k*cr;if(rr2>1){c.fillStyle="#43A047";c.beginPath();c.arc(x+dx*k*cr,G-hh+dy*k*6*cr,rr2,0,7);c.fill()}}}},
+  fine(){P.pianeta=lim((P.pianeta??60)+5);umore("festa",3);frase("Un albero nuovo! Fa aria pulita per tutti.",true)}},
  nascondino:{n:"Nascondino",dove:"*",dur:9000,
   avvio(a){a.v={lato:Math.random()<.5};B.tx=a.v.lato?-60:W+60;fumetto("Cochi... no! Nascondino!",2)},
   ogni(a,q){if(q>.55&&!a.v.f){a.v.f=1;B.x=a.v.lato?W+50:-50;B.tx=a.v.lato?W-28*k:28*k;setTimeout(()=>{if(B.att===a){umore("felice",3);fumetto("Cucù!",2.5);verso("risatina")}},900)}},
@@ -1001,7 +1072,7 @@ function fermaScena(){B.mossa=null;B.volo=false;if(B.att){if(B.umore==="dorme"&&
 let ultimeScene=[],prossVolta=Date.now()+20000+Math.random()*20000;
 function inventa(forza){if(B.gioco||P.nanna||B.tel||B.annaffia)return;
   const g=aperto(),me=MONDO.meteo,notte=momento()==="notte";
-  const coerente=k2=>{if(P.posto==="mare"&&!["palla","aquilone","bolle","giocoliere","nascondino","caffe","dipinge","starnuto","ginnastica","chitarra"].includes(k2))return false;if(freddo())return["pupazzo","starnuto"].includes(k2);if(g&&(me==="pioggia"||me==="neve"))return["pozzanghere","pupazzo","starnuto"].includes(k2);if(g&&notte)return["telescopio","chitarra","pupazzo","starnuto","nascondino","bolle","caffe"].includes(k2);return true};
+  const coerente=k2=>{if(P.posto==="mare"&&!["palla","aquilone","bolle","giocoliere","nascondino","caffe","dipinge","starnuto","ginnastica","chitarra","cartaccia"].includes(k2))return false;if(freddo())return["pupazzo","starnuto"].includes(k2);if(g&&(me==="pioggia"||me==="neve"))return["pozzanghere","pupazzo","starnuto"].includes(k2);if(g&&notte)return["telescopio","chitarra","pupazzo","starnuto","nascondino","bolle","caffe"].includes(k2);return true};
   const scelte=Object.keys(ATT).filter(k2=>{const A=ATT[k2];return(A.dove==="*"||A.dove===P.posto||(P.posto==="mare"&&(k2==="palla"||k2==="aquilone")))&&(!A.ok||A.ok())&&coerente(k2)&&!ultimeScene.includes(k2)});if(!scelte.length)return;
   const tipo=pick(scelte);ultimeScene=[tipo,...ultimeScene].slice(0,4);sveglia();umore("normale");
   const A=ATT[tipo],a={tipo,inizio:Date.now(),dur:A.dur*rnd(.85,1.2)};B.att=a;A.avvio(a);statoEl.textContent="Scena: "+A.n;P.scene=(P.scene||0)+1;disegnaBarre()}
