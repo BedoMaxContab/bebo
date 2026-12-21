@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 35 del 21/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 36 del 21/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -330,7 +330,7 @@ const cure=document.getElementById("cure");
 cure.innerHTML=CURE.map(a=>`<button id="c-${a.id}" style="--c:${a.c}"><i></i>${a.n}</button>`).join("");
 CURE.forEach(a=>document.getElementById("c-"+a.id).addEventListener("click",()=>{sblocca();fermaScena();if(B.tel){B.tel=false;B.telT=0;segnaTasti()}if(B.gioco&&a.id!=="gioca"){B.gioco=null;statoEl.textContent=""}if(a.id!=="nanna"&&P.nanna)nanna(false);a.f();B.ultimoTocco=Date.now();disegnaBarre();salva()}));
 function etichettaCopri(){const b=document.getElementById("c-copri");if(b)b.lastChild.textContent=P.coperto?"Togli sciarpa e berretto":"Coprilo (sciarpa e berretto)"}
-function copri(){sveglia();P.coperto=!P.coperto;etichettaCopri();if(P.coperto){umore("felice",3);frase(MONDO.meteo==="neve"||MONDO.neve>.3?"Tlazohcamati! Totonqui!":"Tlazohcamati! Sciarpa!",true)}else{umore("normale");frase(freddo()?"Ayyo! Cecec! Brrr...":"Cualli!",true)}salva()}
+function copri(){sveglia();if(!P.coperto&&P.posto==="mare"){umore("normale");frase("Sciarpa al mare? Totonqui! Fa troppo caldo!",true);return}P.coperto=!P.coperto;etichettaCopri();if(P.coperto){umore("felice",3);frase(MONDO.meteo==="neve"||MONDO.neve>.3?"Tlazohcamati! Totonqui!":"Tlazohcamati! Sciarpa!",true)}else{umore("normale");frase(freddo()?"Ayyo! Cecec! Brrr...":"Cualli!",true)}salva()}
 function etichettaNanna(){document.getElementById("c-nanna").lastChild.textContent=P.nanna?"Sveglialo":"Mettilo a nanna"}
 cibi.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sblocca();fermaScena();if(P.nanna)nanna(false);mangia(b.dataset.c);cibi.hidden=true;B.ultimoTocco=Date.now();disegnaBarre();salva()});
 /* ---------- quando lo tocchi risponde a tono: prima i suoi bisogni, poi il solletico, poi l'ora, il posto e il tempo ---------- */
@@ -388,6 +388,7 @@ setInterval(()=>{decadi(1/3600);if(P.energia<=6&&!P.nanna&&!B.gioco)nanna(true);
 setInterval(()=>{const now=Date.now();
   if(!B.smontato&&!B.chiuso&&P.energia<25&&!P.nanna&&!B.gioco&&!B.att&&!B.tel&&!B.preso&&B.umore==="normale"&&now>(B.prossSmonta||0)){B.smontato=true;B.prossSmonta=now+45000;B.fineSmonta=now+6500;fumetto(pick(["Cochi... ayyo...","Ayyo... pataplotl...","Uff... cochi..."]),2.5);verso("sbadiglio")}
   if(B.smontato&&now>B.fineSmonta&&P.energia>=10&&!B.preso)rimonta()},1000);
+setInterval(()=>{if(P.posto==="mare"&&P.coperto){P.coperto=false;etichettaCopri()}},2000);
 setInterval(()=>{const now=Date.now();if(freddo()&&!B.att&&!B.mossa&&!B.gioco&&!P.nanna&&B.umore==="normale"&&now>(B.prossFreddo||0)){B.prossFreddo=now+22000;frase(pick(["Brrr... cecec! Coprimi!","Cecec... calli?","Etciù! Cecec!"]),true)}},1000);
 setInterval(salva,5000);
 (function avvio(){const h=new Date().getHours();if(h>=22||h<7){P.nanna=true;P.nannaUovo=false;P.posto="casa";umore("dorme")}else{P.nanna=false;P.posto=estate()?"mare":(P.posto==="mare"?"giardino":P.posto)}etichettaNanna();salva()})();
@@ -704,6 +705,9 @@ function robot(){
       for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;ell(Math.cos(a)*6.6,22+Math.sin(a)*6.6,.7,.7,"#9C6B30")}c.fillStyle="#9C6B30";c.font="bold 2.6px Georgia,serif";c.textAlign="center";c.fillText("N°1",0,31.5);c.textAlign="start"}
     else{for(let i=0;i<4;i++)linea(-5,21+i*2.4,5,21+i*2.4,.7,"#8496A9")}
     c.restore()}
+  if(!dorme&&!PIR&&S<.3&&U<.3&&aperto()&&MONDO.meteo==="sereno"&&momento()==="giorno"&&(P.posto==="mare"||estate())){c.save();
+    const lente=x=>{c.beginPath();c.ellipse(x,24.2,6.1,5.4,0,0,7);c.fillStyle="rgba(15,22,32,.72)";c.fill();c.lineWidth=1;c.strokeStyle="#1B1B1B";c.stroke();c.beginPath();c.ellipse(x-2.2,22.4,2.2,1,-.4,0,7);c.fillStyle="rgba(255,255,255,.35)";c.fill()};
+    lente(28.9);lente(41.1);linea(34.6,23.2,35.4,23.2,1.1,"#1B1B1B");linea(22.8,23.4,18.4,21.8,1,"#1B1B1B");linea(47.2,23.4,51.6,21.8,1,"#1B1B1B");c.restore()}
   if(P.coperto){c.beginPath();c.moveTo(17.5,19);c.quadraticCurveTo(19,3.5,35,3);c.quadraticCurveTo(51,3.5,52.5,19);c.closePath();c.fillStyle="#C62828";c.fill();c.save();c.clip();for(let i=0;i<5;i++){c.fillStyle=i%2?"#FFFFFF":"#B71C1C";c.fillRect(15,5+i*2.2,42,1)}c.restore();rr(16.5,16.5,37,4.2,2);c.fillStyle="#FFFFFF";c.fill();c.strokeStyle="#E0E0E0";c.lineWidth=.3;for(let i=0;i<12;i++){c.beginPath();c.moveTo(18+i*3,17);c.lineTo(18+i*3,20.4);c.stroke()}ell(35,2.4,3.4,3.2,"#FFFFFF");ell(34,1.6,1.4,1.1,"#F5F5F5")}
   if(B.schiena){palla(35,25,14.6,9.8,["#93A3B4","#B4C1CE","#CFD8E3","#E4EAF1","#F5F8FB"]);ell(35,30,3.5,1,"#8496A9")}
   ell(26,15.2,4.5,2,"#FFFFFF");
@@ -974,7 +978,7 @@ function chiediSole(){const m=momento(),d=new Date(),ora=d.getHours()+":"+String
   frase(m==="notte"?"Ayyo! Sono le "+ora+", il tonatiuh è a nanna!":"Ayyo! Sono le "+ora+", il tonatiuh sta andando a nanna!",true)}
 function estate(){const m=new Date().getMonth();return m>=5&&m<=8}
 function postiPossibili(){return momento()==="giorno"&&estate()&&MONDO.meteo==="sereno"?["mare","giardino","casa"]:["giardino","casa"]}
-function vaiIn(posto){if(P.posto===posto)return;MONDO.fade=1;setTimeout(()=>{P.posto=posto;B.ombrello=MONDO.meteo==="pioggia"&&posto!=="casa";B.x=posto==="casa"?W*.35:W*.5;B.tx=B.x;salva();
+function vaiIn(posto){if(P.posto===posto)return;MONDO.fade=1;setTimeout(()=>{P.posto=posto;if(posto==="mare"&&P.coperto){P.coperto=false;etichettaCopri();setTimeout(()=>frase("Totonqui! Al mare via sciarpa e berretto!",true),900)}B.ombrello=MONDO.meteo==="pioggia"&&posto!=="casa";B.x=posto==="casa"?W*.35:W*.5;B.tx=B.x;salva();
   if(!P.nanna&&!B.gioco){sveglia();frase(posto==="casa"?"Calli! Ahuiyac!":posto==="mare"?(new Date().getMonth()>=5&&new Date().getMonth()<=8?"Atl! Che bello il mare!":"Cecec... il mare d'inverno!"):"Xochitl! Tonatiuh!",true)}},350)}
 function annaffia(){if(P.nanna)return;sveglia();if(P.posto==="mare"){umore("normale");frase("Xochitl? Al mare ci sono solo conchiglie!",true);return}if(MONDO.meteo==="pioggia"){umore("normale");frase("Quiahuitl! Ci pensa la pioggia ai fiori!",true);return}if(MONDO.meteo==="neve"){umore("normale");frase("Cecec! I fiori dormono sotto la neve.",true);return}if(P.posto!=="giardino")vaiIn("giardino");setTimeout(()=>{const fx=W*.84;B.annaffia={fase:"va",fx,inizio:0};B.tx=fx-26*k;umore("normale")},P.posto==="giardino"?0:500)}
 function fiore(x,base,alt,col,giu){const s=k*.9;c.strokeStyle="#2E7D32";c.lineWidth=Math.max(2,1.2*s);c.beginPath();c.moveTo(x,base);const tx=x+giu*8*s,ty=base-alt;c.quadraticCurveTo(x,base-alt*.6,tx,ty);c.stroke();
