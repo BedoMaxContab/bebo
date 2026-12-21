@@ -76,6 +76,15 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #storia[hidden]{display:none}
 #domanda{position:fixed;left:0;right:0;bottom:0;z-index:21;display:flex;justify-content:center}
 #domanda[hidden]{display:none}
+#quiz{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);z-index:21;display:flex;justify-content:center;padding:0 8px}#quiz[hidden]{display:none}
+#quiz>div{background:var(--card);color:var(--ink);width:min(720px,100%);border-radius:20px;padding:10px 14px 14px;box-shadow:0 -10px 30px rgba(0,0,0,.35);text-align:center}
+#quiz .qt{display:flex;justify-content:space-between;align-items:center;font:800 15px Nunito,sans-serif;opacity:.85}
+#quiz .qp{font:800 30px/1.15 Nunito,sans-serif;margin:2px 0 2px;color:#7E57C2;cursor:pointer}
+#quiz .qs{font-size:14px;opacity:.7;margin:0 0 12px}
+#quiz .qr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#quiz .qr button{font:800 16px Nunito,sans-serif;padding:12px 4px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+#quiz .qr button.ok{background:#43A047;border-color:#43A047;color:#fff}#quiz .qr button.no{background:#E53935;border-color:#E53935;color:#fff}
+#quiz .x{width:40px;height:40px;border-radius:20px;border:0;background:var(--line);color:var(--ink);font:800 18px Nunito,sans-serif;cursor:pointer}
 #domanda form{background:var(--card);color:var(--ink);width:min(720px,100%);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(0,0,0,.35)}
 #domanda .riga{display:flex;gap:8px;align-items:center}
 #domanda input{flex:1;min-width:0;font:600 17px Nunito,sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink)}
@@ -150,10 +159,16 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   <h4>Come prendersi cura di lui</h4>
   <p>Dagli da mangiare, lavalo, fallo giocare a prendere le stelle, mettilo a nanna e fagli le coccole. Se lo trascuri diventa triste e te lo dice nella sua lingua, ma <b>non muore mai</b>: aspetta solo che torni da lui.</p>
+  <h4>Per i genitori</h4>
+  <p>BeBo non chiede dati e non manda niente su internet: il suo nome, come sta e i record restano solo su questo telefono. Niente pubblicità, niente acquisti, niente chat con sconosciuti. Le domande che gli scrivi le legge solo lui, sul telefono.</p>
   <h4>Un segno sulla nuca</h4>
   <p>Quando si gira, sulla nuca si vede un piccolo segno a spirale con scritto <b>N°1</b>. Bedo dice che c'era già quando l'ha montato… e nessuno sa chi ce l'abbia messo.</p>
   <p style="text-align:center;font-style:italic;font-size:21px;margin-top:22px">… ma questa è tutta fantasia.</p>
 </article></div>
+<div id="quiz" hidden role="dialog" aria-label="Gioco delle parole"><div>
+  <div class="qt"><span id="q-punti">Parola 1 di 5</span><button class="x" type="button" id="q-chiudi" aria-label="Chiudi">✕</button></div>
+  <div class="qp" id="q-parola">niltze</div><p class="qs">Cosa vuol dire nella lingua di BeBo? Tocca la parola per risentirla.</p>
+  <div class="qr" id="q-risposte"></div></div></div>
 <div id="domanda" hidden role="dialog" aria-label="Fagli una domanda"><form id="dom-form" autocomplete="off">
   <p class="tit">Chiedi a BeBo…</p>
   <div class="riga"><input id="dom-testo" type="text" enterkeyhint="send" placeholder="Scrivi la domanda" maxlength="120"><button class="vai" type="submit">Chiedi</button><button class="x" type="button" id="dom-chiudi" aria-label="Chiudi">✕</button></div>
@@ -173,7 +188,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div class="psez" data-sez="mosse"><div class="tasti" id="s-mosse"></div></div>
   <div class="psez" data-sez="parole"><div class="voc" id="voc"></div><h3>Ufficio (per provare gli avvisi)</h3><div class="tasti" id="s-ufficio"></div>
     <h3>Come ti chiama BeBo?</h3><div class="nomebox"><input id="nome" type="text" maxlength="20" placeholder="Il tuo nome (es. Bertina)" autocomplete="off"><button id="nome-ok" type="button">Salva</button></div>
-    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 34 del 21/12/2026</b></p></div>
+    <p id="eta"></p><p class="nota">Tocca BeBo per farlo parlare, oppure prendilo con il dito e spostalo. Se non lo tocchi per 2 minuti si addormenta. Fame, energia, allegria e pulizia scendono anche quando la pagina è chiusa: ricordati di lui! Sono salvate su questo telefono. <b id="ver">Versione 35 del 21/12/2026</b></p></div>
   <div class="tasti" id="tasti" hidden></div>
 </div>
 <nav id="schede" aria-label="Sezioni">
@@ -234,6 +249,7 @@ const AZ=[
  {id:"ciao",n:"Saluta",c:"#FF4FA3",f(){sveglia();umore("felice",4);B.saluta=30;frase("Niltze! Quen tinemi?",true)}},
  {id:"parla",n:"Parla Bebotl",c:"#2ECC71",f(){sveglia();umore("normale");frase(fraseCoerente(),true)}},
  {id:"domanda",n:"Fagli una domanda",c:"#FFC107",f(){apriDomanda()}},
+ {id:"quiz",n:"Gioco delle parole",c:"#7E57C2",f(){apriQuiz()}},
  {id:"felice",n:"Contento",c:"#FF4FA3",f(){sveglia();umore("felice",5);fumetto("Ahuiyac! Cualli-cualli!");verso("risatina")}},
  {id:"triste",n:"Triste",c:"#1E3A8A",f(){sveglia();umore("triste",6);fumetto("Ayyo...",3);verso("uh")}},
  {id:"msg",n:"Messaggio in chat",c:"#FF1744",f(){sveglia();umore("avviso",5);B.oggetto="busta";frase("Ayyo! Messaggiotl! Ti scrive Alessio!",true)}},
@@ -378,7 +394,7 @@ setInterval(salva,5000);
 disegnaBarre();etichettaNanna();etichettaCopri();
 
 /* ---------- barra delle sezioni in fondo e pannelli ---------- */
-const SEZ={cura:["c-mangia","c-lava","c-nanna","c-coccole","c-annaffia","c-copri"],gioca:["c-gioca","t-inventa","t-festa","t-ciao","t-parla","t-domanda","t-felice","t-triste"],mondo:["t-casa","t-giardino","t-mare","t-pioggia","t-neve","t-sole","t-dorme"],mosse:["t-vola","t-rotola","t-piroetta","t-capriola","t-corsa"],ufficio:["t-msg","t-segr","t-tel"]};
+const SEZ={cura:["c-mangia","c-lava","c-nanna","c-coccole","c-annaffia","c-copri"],gioca:["c-gioca","t-inventa","t-festa","t-ciao","t-parla","t-domanda","t-quiz","t-felice","t-triste"],mondo:["t-casa","t-giardino","t-mare","t-pioggia","t-neve","t-sole","t-dorme"],mosse:["t-vola","t-rotola","t-piroetta","t-capriola","t-corsa"],ufficio:["t-msg","t-segr","t-tel"]};
 const TIT={cura:"Prenditi cura di BeBo",gioca:"Gioca con BeBo",mondo:"Il suo mondo",mosse:"Mosse",parole:"Le parole di BeBo"};
 for(const[sz,ids]of Object.entries(SEZ)){const box=sz==="cura"?document.getElementById("cure"):document.getElementById("s-"+sz);ids.forEach(id=>{const el=document.getElementById(id);if(el)box.appendChild(el)})}
 const pannello=document.getElementById("pannello");let sezAperta=null;
@@ -403,6 +419,26 @@ document.getElementById("st-es").innerHTML=["niltze","quen tinemi","tlazohcamati
 document.getElementById("st-es").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sblocca();sveglia();const p=b.dataset.p;fumetto(p.charAt(0).toUpperCase()+p.slice(1)+"!",3);B.parla=10;dici([p],true)});
 document.getElementById("chi").addEventListener("click",()=>{sblocca();storia.hidden=false;fermaScena();sveglia();umore("felice",3);B.saluta=30;frase("Niltze! Nehuatl BeBo!",true)});
 function chiudiStoria(){storia.hidden=true}
+/* ---------- Gioco delle parole: BeBo dice una parola in Bebotl, tu scegli cosa vuol dire ---------- */
+const quizEl=document.getElementById("quiz"),qParola=document.getElementById("q-parola"),qRisp=document.getElementById("q-risposte"),qPunti=document.getElementById("q-punti");
+const Q_PAROLE=Object.keys(BEBOTL).filter(p=>!["buonotl","chiamatl","messaggiotl","segreteriatl","amo","quema"].includes(p));
+let Q=null;
+function fumettoCrudo(t,sec){B.testo=t;B.testoFine=Date.now()+(sec||3)*1000;fum.textContent=t;fum.classList.add("su")}
+function apriQuiz(){B.prossima=Date.now()+1e9;sblocca();sveglia();fermaScena();if(P.nanna)nanna(false);Q={n:0,ok:0,fatte:[]};quizEl.hidden=false;nuovaParola()}
+function nuovaParola(){if(Q.n>=5){fineQuiz();return}let p;do{p=pick(Q_PAROLE)}while(Q.fatte.includes(p));Q.fatte.push(p);Q.p=p;Q.n++;Q.risposto=false;
+  qPunti.textContent="Parola "+Q.n+" di 5 · giuste: "+Q.ok;qParola.textContent=p;
+  const giusta=BEBOTL[p],altre=[...new Set(Q_PAROLE.map(x=>BEBOTL[x]).filter(x=>x!==giusta))].sort(()=>Math.random()-.5).slice(0,2);
+  const op=[giusta,...altre].sort(()=>Math.random()-.5);qRisp.innerHTML=op.map(o=>`<button type="button" data-o="${o}">${o}</button>`).join("");
+  umore("normale");fumettoCrudo(p.charAt(0).toUpperCase()+p.slice(1)+"?",3);B.parla=10;dici([p],true)}
+qParola.addEventListener("click",()=>{if(Q){B.parla=10;dici([Q.p],true)}});
+qRisp.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||!Q||Q.risposto)return;Q.risposto=true;const giusta=BEBOTL[Q.p];
+  if(b.dataset.o===giusta){b.classList.add("ok");Q.ok++;umore("festa",1.6);frase(pick(["Quema! Cualli-cualli!","Ahuiyac! Giusto!","Quema! Bravo!"])+tu(.4),true)}
+  else{b.classList.add("no");qRisp.querySelectorAll("button").forEach(x=>{if(x.dataset.o===giusta)x.classList.add("ok")});umore("triste",1.6);fumettoCrudo("No… "+Q.p+" vuol dire "+giusta.toUpperCase()+"!",2.4);B.parla=8;verso("uh")}
+  qPunti.textContent="Parola "+Q.n+" di 5 · giuste: "+Q.ok;setTimeout(()=>{if(!quizEl.hidden)nuovaParola()},1700)});
+function fineQuiz(){B.prossima=Date.now()+8000;const n=Q.ok;quizEl.hidden=true;const rec=n>(P.recordParole||0);if(rec)P.recordParole=n;salva();
+  if(n>=4){umore("festa",4);for(let i=0;i<50;i++)B.coriandoli.push({x:B.x+(Math.random()-.5)*60,y:-Math.random()*60,vx:(Math.random()-.5)*1.5,vy:Math.random()*1.5+.5,c:["#FF1744","#FFC107","#2ECC71","#00B0FF","#D500F9","#fff"][i%6]})}else umore(n>=2?"felice":"normale",3);
+  frase((n>=4?"Ahuiyac! ":n>=2?"Cualli! ":"Tlein? ")+"Hai indovinato "+n+" parole su 5!"+(rec&&n>0?" Record!":""),true);Q=null}
+document.getElementById("q-chiudi").addEventListener("click",()=>{quizEl.hidden=true;Q=null;B.prossima=Date.now()+5000});
 const nomeIn=document.getElementById("nome");nomeIn.value=NOME;
 document.getElementById("nome-ok").addEventListener("click",()=>{NOME=nomeIn.value.trim().slice(0,20);try{localStorage.setItem("bebo-nome",NOME)}catch(e){}nomeIn.blur();sveglia();if(NOME){umore("felice",3);B.saluta=30;frase("Niltze "+NOME+"! Ahuiyac!",true)}else frase("Cualli!",true)});
 /* ---------- Fagli una domanda: risponde col vero se sa, altrimenti fa l'indovino ---------- */
